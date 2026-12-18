@@ -1,15 +1,15 @@
 @charset "UTF-8";
 
-/* Paper, glass and orange are shared by the overview and the project sheets. */
+/* Paper, glass and Docarlo blue are shared by the overview and the project sheets. */
 :root {
   --paper: #f7f6f2;
   --ink: #202520;
   --muted: #525952;
   --line: #d7d8cf;
-  --hot: #ff9450;
+  --hot: #457b9d;
   --measure: 1160px;
   --edge: clamp(9px, 1.1vw, 22px);
-  --body: "Inter", "Segoe UI", Arial, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", Arial, sans-serif;
   --sans: "Instrument Sans", "Segoe UI", Arial, sans-serif;
 }
 html { scroll-padding-top: 88px; }
@@ -24,9 +24,10 @@ h2 .accent { display: none; }
 }
 .primary, .top-cta {
   background: var(--hot);
+  color: #fff;
   border-color: transparent;
 }
-.primary:hover, .top-cta:hover { background: #ffad79; }
+.primary:hover, .top-cta:hover { background: #3a6a87; }
 
 .site-head {
   background: var(--paper);
@@ -127,7 +128,7 @@ h2 .accent { display: none; }
   font-size: .95rem;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: #ffab74;
+  text-decoration-color: #8fb4d6;
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
 }
@@ -237,7 +238,7 @@ h2 .accent { display: none; }
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
-.tech-grid .icon { color: #ffab76; }
+.tech-grid .icon { color: #8fb4d6; }
 .contact { background: var(--paper); }
 .detail { background: var(--paper); }
 .detail h1 { font-weight: 530; }

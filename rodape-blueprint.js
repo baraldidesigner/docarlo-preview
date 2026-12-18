@@ -211,3 +211,25 @@
         render();
         requestAnimationFrame(frame);
       })();
+
+/* Status de atendimento no rodapé: segunda a sexta, das 8h às 18h (horário de Brasília).
+   Para mudar o horário, altere HORARIO abaixo e os textos "8h às 18h" no index.html. */
+(() => {
+  const status = document.querySelector("#rodape-blueprint .status");
+  const texto = status && status.querySelector(".status-text");
+  if (!texto) return;
+  const HORARIO = { dias: [1, 2, 3, 4, 5], abre: 8, fecha: 18 };
+  const DIAS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const relogio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+  function atualizar() {
+    const partes = Object.fromEntries(relogio.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const hora = Number(partes.hour) + Number(partes.minute) / 60;
+    const aberto = HORARIO.dias.includes(DIAS.indexOf(partes.weekday)) && hora >= HORARIO.abre && hora < HORARIO.fecha;
+    status.classList.toggle("is-open", aberto);
+    texto.textContent = aberto
+      ? "Atendimento aberto agora · segunda a sexta, das 8h às 18h"
+      : "Fora do horário · respondemos no próximo dia útil";
+  }
+  atualizar();
+  setInterval(atualizar, 60000);
+})();

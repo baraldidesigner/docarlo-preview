@@ -38,7 +38,7 @@
   .opening-cutout .scene-choice,
   .opening-cutout .scene-choice[aria-pressed="true"] { color: #fff; }
   .opening-cutout .scene-choice[aria-pressed="false"] { color: rgba(255, 255, 255, .6); }
-  .opening-cutout .scene-fill { background: #e4c48c; }
+  .opening-cutout .scene-fill { background: #8fb4d6; }
 
   .opening-layout {
     padding: 272px 12px 14px;
@@ -100,7 +100,7 @@
     color: #15120f;
     font: 700 1.2rem/1.2 var(--sans);
   }
-  .hero-phone .icon { width: 1.2rem; height: 1.2rem; color: #b5530f; }
+  .hero-phone .icon { width: 1.2rem; height: 1.2rem; color: #457b9d; }
 
   .opening-actions { display: block; margin-top: 22px; }
   .opening-actions .btn.primary {

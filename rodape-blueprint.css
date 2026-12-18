@@ -36,6 +36,7 @@
   display:flex;align-items:center;gap:10px;color:var(--bp-muted);font-size:14px;
 }
 #rodape-blueprint .status .dot{width:8px;height:8px;border-radius:50%;background:var(--bp-dot);flex:none}
+#rodape-blueprint .status.is-open .dot{background:#6cc18f;box-shadow:0 0 0 3px rgba(108,193,143,.18)}
 
 @media (max-width:860px){
   #rodape-blueprint .cols{grid-template-columns:1fr 1fr}

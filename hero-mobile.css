@@ -1,0 +1,117 @@
+/* Abertura no celular (até 620px): foto em faixa no topo e card creme sobreposto,
+   com cantos marcados e botão preto. Desktop e tablet não são afetados. */
+.hero-phone { display: none; }
+
+@media (max-width: 620px) {
+  .opening-frame { background: transparent; }
+
+  .opening-image {
+    inset: 0 0 auto 0;
+    height: 300px;
+    object-position: 70% 40%;
+  }
+  .opening-frame::before { display: none; }
+
+  /* selo com nome da cena, no canto superior esquerdo da foto */
+  .opening-cutout {
+    top: 14px;
+    left: 14px;
+    right: auto;
+    bottom: auto;
+    gap: 8px;
+    min-height: 0;
+    padding: 6px 8px 6px 12px;
+    border-radius: 3px;
+    background: rgba(21, 18, 15, .82);
+    color: #fff;
+    --notch-radius: 0;
+  }
+  .opening-cutout::before,
+  .opening-cutout::after { display: none; }
+  .scene-name {
+    color: #fff;
+    font: 600 .66rem/1.4 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .scene-switch { border-left-color: rgba(255, 255, 255, .22); }
+  .opening-cutout .scene-choice,
+  .opening-cutout .scene-choice[aria-pressed="true"] { color: #fff; }
+  .opening-cutout .scene-choice[aria-pressed="false"] { color: rgba(255, 255, 255, .6); }
+  .opening-cutout .scene-fill { background: #e4c48c; }
+
+  .opening-layout {
+    padding: 272px 12px 14px;
+    background: none;
+  }
+
+  /* card creme sobreposto à foto */
+  .opening-panel {
+    width: 100%;
+    padding: 30px 24px 30px;
+    border: 0;
+    border-radius: 16px;
+    background: #f1eee6;
+    box-shadow: 0 14px 30px -18px rgba(12, 10, 8, .5);
+    clip-path: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .opening-panel::before,
+  .opening-panel::after {
+    display: none; /* sem marcas de canto */
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: #15120f;
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+  }
+  .opening-panel::before {
+    top: 14px;
+    left: 14px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    background: none;
+    height: 22px;
+    width: 22px;
+  }
+  .opening-panel::after {
+    right: 14px;
+    bottom: 14px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+    background: none;
+    z-index: auto;
+    clip-path: none;
+  }
+
+  .opening-location { display: none; }
+  .opening h1 { color: #15120f; font-size: clamp(2.2rem, 9.4vw, 2.7rem); margin: 0; }
+  .opening-intro { color: #4a463f; font-size: .98rem; line-height: 1.5; margin-top: 16px; }
+
+  .hero-phone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    color: #15120f;
+    font: 700 1.2rem/1.2 var(--sans);
+  }
+  .hero-phone .icon { width: 1.2rem; height: 1.2rem; color: #b5530f; }
+
+  .opening-actions { display: block; margin-top: 22px; }
+  .opening-actions .btn.primary {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    min-height: 52px;
+    background: #15120f;
+    color: #fff;
+    font-size: 1rem;
+  }
+  .opening-actions .btn.primary:hover { background: #2b2622; }
+  .opening-projects { display: none; }
+}

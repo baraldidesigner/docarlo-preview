@@ -1,0 +1,55 @@
+/* Rodapé blueprint (animação em loop de 30 s).
+   Tudo escopado em #rodape-blueprint para não afetar as demais páginas. */
+
+#rodape-blueprint{
+  --bp-page:#070a0d;--bp-panel:#0c1116;--bp-ink:#e9eef2;--bp-muted:#97a5b1;
+  --bp-line:#212b34;--bp-blue:#8fb4d6;--bp-blue-dim:#5d7d99;--bp-fill:#b9bdbe;--bp-dot:#e8c15a;
+  display:block;box-sizing:border-box;
+  background:var(--bp-page);color:var(--bp-ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:20px 16px 28px;-webkit-font-smoothing:antialiased;
+}
+#rodape-blueprint *{box-sizing:border-box}
+
+#rodape-blueprint .bp-box{
+  max-width:1240px;margin:0 auto;
+  background:var(--bp-panel);border:1px solid #161e26;border-radius:14px;
+  padding:clamp(34px,5vw,64px) clamp(22px,4.5vw,60px) 26px;overflow:hidden;
+}
+#rodape-blueprint .cols{display:grid;gap:40px 32px;grid-template-columns:1.7fr 1fr 1fr 1.2fr}
+#rodape-blueprint .brand p{margin:4px 0 0;max-width:34ch;color:var(--bp-muted);font-size:16.5px;line-height:1.55}
+#rodape-blueprint .col h3{margin:4px 0 20px;font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--bp-ink)}
+#rodape-blueprint .col ul{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+#rodape-blueprint .col li,#rodape-blueprint .col a{color:var(--bp-muted);font-size:15.5px;line-height:1.45}
+#rodape-blueprint .col a{text-decoration:none;display:inline-block;padding:2px 0}
+#rodape-blueprint .col a:hover{color:var(--bp-ink)}
+
+#rodape-blueprint .word{margin-top:clamp(30px,5vw,58px)}
+#rodape-blueprint .word svg{display:block;width:100%;height:auto}
+#rodape-blueprint .word .fill path,#rodape-blueprint .word .fill rect{fill:var(--bp-fill)}
+#rodape-blueprint .word .stroke path{fill:none;stroke:var(--bp-blue);stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+#rodape-blueprint .marks line,#rodape-blueprint .marks path{stroke:var(--bp-blue-dim);stroke-width:1.6;fill:none}
+#rodape-blueprint .marks text{fill:var(--bp-blue-dim);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:17px;letter-spacing:.06em}
+
+#rodape-blueprint .status{
+  margin-top:18px;padding-top:18px;border-top:1px solid var(--bp-line);
+  display:flex;align-items:center;gap:10px;color:var(--bp-muted);font-size:14px;
+}
+#rodape-blueprint .status .dot{width:8px;height:8px;border-radius:50%;background:var(--bp-dot);flex:none}
+
+@media (max-width:860px){
+  #rodape-blueprint .cols{grid-template-columns:1fr 1fr}
+  #rodape-blueprint .brand,#rodape-blueprint .col-contact{grid-column:1 / -1}
+}
+@media (max-width:640px){
+  #rodape-blueprint .marks text{font-size:34px}
+  #rodape-blueprint .marks line,#rodape-blueprint .marks path{stroke-width:3.4}
+}
+@media (max-width:480px){
+  #rodape-blueprint{padding-left:10px;padding-right:10px}
+  #rodape-blueprint .col li,#rodape-blueprint .col a{font-size:14.5px}
+  #rodape-blueprint .brand p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  #rodape-blueprint .stroke{transition:none}
+}

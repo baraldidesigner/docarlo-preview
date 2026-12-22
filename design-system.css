@@ -1,0 +1,705 @@
+@charset "UTF-8";
+/* =============================================================================
+   DOCARLO ENGENHARIA · DESIGN SYSTEM "INDUSTRIAL INTELLIGENCE"
+   -----------------------------------------------------------------------------
+   Fase 1 do redesign. Este arquivo é carregado POR ÚLTIMO em todas as páginas,
+   depois dos estilos antigos, para que a nova identidade prevaleça.
+
+   1. Tokens ........ cores, tipografia, espaçamentos, raios, sombras, vidro,
+                      movimento e camadas (altere aqui para mudar o site todo)
+   2. Ponte ......... liga as variáveis antigas (--ink, --paper, --hot…) aos tokens
+   3. Base .......... fonte, seleção, foco de teclado, rolagem
+   4. Componentes ... botões, links com seta, vidro, cartões, rótulos, fundos
+   5. Movimento ..... revelação ao rolar, com segurança (sem JS = tudo visível)
+                      e respeito à preferência por movimento reduzido
+   ========================================================================== */
+
+/* 1. TOKENS ================================================================ */
+/* Fonte provisória: enquanto a Inter baixa, o texto usa a Arial (ou a Roboto, no Android)
+   ajustada para ocupar o mesmo espaço. Assim, a página não se move quando a Inter chega.
+   Proporções medidas com os textos reais do site. */
+@font-face {
+  font-family: "Inter provisória";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 105.5%; ascent-override: 91.8%; descent-override: 22.9%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter provisória";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 95.5%; ascent-override: 101.4%; descent-override: 25.3%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter provisória Android";
+  font-weight: 100 500;
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  size-adjust: 104.7%; ascent-override: 92.5%; descent-override: 23.1%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter provisória Android";
+  font-weight: 600 900;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 98%; ascent-override: 98.9%; descent-override: 24.6%; line-gap-override: 0%;
+}
+:root {
+  /* 1.1 Cores oficiais (confirmadas no site docarloeng.com.br) */
+  --dc-navy: #1D2440;          /* azul institucional: títulos, superfícies de marca */
+  --dc-blue: #176BE0;          /* azul de destaque: ações, links, ícones */
+  --dc-white: #FFFFFF;
+  --dc-deep: #0D141A;          /* azul profundo: seções escuras */
+  --dc-mist: #F3F5F8;          /* cinza claro: seções alternadas */
+  --dc-graphite: #1D1E20;      /* grafite: textos neutros e detalhes */
+
+  /* 1.2 Variações derivadas (mesmo matiz, calculadas em OKLCH) */
+  --dc-navy-hover: #283051;
+  --dc-navy-600: #303A62;
+  --dc-blue-hover: #0C5CCA;
+  --dc-blue-700: #174A95;
+  --dc-blue-400: #5797F9;
+  --dc-blue-300: #88B9FF;      /* destaque legível sobre fundos escuros (7,5:1) */
+  --dc-blue-200: #BCD9FF;
+  --dc-blue-100: #DDECFF;
+  --dc-blue-50: #F1F7FF;
+
+  /* 1.3 Neutros frios, tingidos pelo azul institucional */
+  --dc-gray-25: #F9FAFC;
+  --dc-gray-50: #F3F5F8;
+  --dc-gray-100: #EAEEF4;
+  --dc-gray-150: #E2E6EE;
+  --dc-gray-200: #D7DDE7;
+  --dc-gray-300: #BFC8D7;
+  --dc-gray-400: #96A2B7;
+  --dc-gray-500: #6F7C94;
+  --dc-gray-600: #55627B;
+  --dc-gray-700: #3D4B64;
+  --dc-gray-800: #28354E;
+  --dc-gray-900: #18243A;
+
+  /* 1.4 Funções de cor: use estas nos componentes */
+  --color-bg: var(--dc-white);
+  --color-bg-alt: var(--dc-mist);
+  --color-bg-sunken: var(--dc-gray-100);
+  --color-surface: var(--dc-white);
+  --color-text-strong: var(--dc-navy);
+  --color-text: var(--dc-gray-700);
+  --color-text-muted: var(--dc-gray-600);
+  --color-text-subtle: #5C6982;            /* 5,5:1 sobre branco, 5,1:1 sobre cinza claro */
+  --color-line: var(--dc-gray-200);
+  --color-line-strong: var(--dc-gray-300);
+  --color-accent: var(--dc-blue);
+  --color-accent-hover: var(--dc-blue-hover);
+  --color-accent-text: var(--dc-blue-hover); /* azul para textos pequenos sobre fundos tingidos */
+  --color-focus: var(--dc-blue);
+  --color-success: #2F9E68;
+  --color-danger: #B42318;                 /* erros de formulário: 6,6:1 sobre branco */
+  --color-danger-soft: rgba(180, 35, 24, .12);
+
+  --color-dark-bg: var(--dc-deep);
+  --color-dark-surface: #131C27;
+  --color-dark-text-strong: #FFFFFF;
+  --color-dark-text: rgba(255, 255, 255, .78);
+  --color-dark-text-muted: rgba(255, 255, 255, .6);
+  --color-dark-line: rgba(255, 255, 255, .12);
+  --color-dark-accent: var(--dc-blue-300);
+
+  /* 1.5 Gradientes e luz */
+  --gradient-hero: linear-gradient(90deg, rgba(13, 20, 26, .94) 0%, rgba(20, 28, 52, .78) 38%, rgba(29, 36, 64, .2) 72%, rgba(13, 20, 26, 0) 100%);
+  --gradient-night:
+    radial-gradient(90% 70% at 85% -10%, rgba(23, 107, 224, .26) 0%, rgba(23, 107, 224, 0) 60%),
+    radial-gradient(70% 60% at 0% 110%, rgba(48, 58, 98, .55) 0%, rgba(48, 58, 98, 0) 65%),
+    linear-gradient(180deg, #0D141A 0%, #121A2E 100%);
+  --gradient-mist: linear-gradient(180deg, #FFFFFF 0%, #F3F5F8 100%);
+  --gradient-accent: linear-gradient(135deg, #2A7BEE 0%, #176BE0 45%, #0C5CCA 100%);
+  --gradient-sheen: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .38) 50%, transparent 70%);
+  --blueprint-grid-light:
+    linear-gradient(rgba(29, 36, 64, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 36, 64, .055) 1px, transparent 1px);
+  --blueprint-grid-dark:
+    linear-gradient(rgba(136, 185, 255, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(136, 185, 255, .07) 1px, transparent 1px);
+  --blueprint-size: 48px 48px;
+
+  /* 1.6 Tipografia: Inter (texto e títulos) + IBM Plex Mono (rótulos técnicos) */
+  --font-sans: "Inter", "Inter provisória", "Inter provisória Android", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --fs-display-xl: clamp(3rem, 1.55rem + 5.4vw, 6.25rem);
+  --fs-display: clamp(2.5rem, 1.45rem + 3.9vw, 4.75rem);
+  --fs-h1: clamp(2.25rem, 1.5rem + 2.7vw, 3.75rem);
+  --fs-h2: clamp(1.875rem, 1.3rem + 2vw, 3rem);
+  --fs-h3: clamp(1.3rem, 1.1rem + .62vw, 1.625rem);
+  --fs-h4: 1.125rem;
+  --fs-lead: clamp(1.125rem, 1rem + .45vw, 1.375rem);
+  --fs-body: 1.0625rem;
+  --fs-small: .9375rem;
+  --fs-caption: .8125rem;
+  --fs-label: .75rem;
+
+  --lh-display: 1.02;
+  --lh-heading: 1.1;
+  --lh-snug: 1.35;
+  --lh-body: 1.62;
+
+  --ls-display: -.03em;
+  --ls-heading: -.024em;
+  --ls-tight: -.014em;
+  --ls-body: -.006em;
+  --ls-label: .14em;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* 1.7 Espaçamento (escala de 4 px) e grade */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --section-y: clamp(4.5rem, 2.8rem + 6.2vw, 9rem);
+  --container: 1240px;
+  --container-wide: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+
+  /* 1.8 Bordas e raios (cantos suavemente arredondados) */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --border-hairline: 1px solid var(--color-line);
+  --border-hairline-dark: 1px solid var(--color-dark-line);
+
+  /* 1.9 Sombras (suaves, tingidas de azul profundo) */
+  --shadow-xs: 0 1px 2px rgba(13, 20, 26, .06);
+  --shadow-sm: 0 2px 6px -1px rgba(13, 20, 26, .08), 0 1px 2px rgba(13, 20, 26, .04);
+  --shadow-md: 0 14px 34px -14px rgba(13, 20, 26, .22), 0 2px 6px -2px rgba(13, 20, 26, .06);
+  --shadow-lg: 0 32px 64px -28px rgba(13, 20, 26, .38), 0 8px 18px -10px rgba(13, 20, 26, .12);
+  --shadow-accent: 0 12px 28px -12px rgba(23, 107, 224, .62);
+
+  /* 1.10 Vidro (usar com moderação: menu, painéis sobre foto, controles) */
+  --glass-blur: 18px;
+  --glass-saturate: 160%;
+  --glass-light-bg: rgba(255, 255, 255, .66);
+  --glass-light-border: rgba(255, 255, 255, .72);
+  --glass-dark-bg: rgba(13, 20, 26, .5);
+  --glass-dark-border: rgba(255, 255, 255, .13);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .5);
+  --glass-highlight-dark: inset 0 1px 0 rgba(255, 255, 255, .09);
+
+  /* 1.11 Movimento */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-emphasis: cubic-bezier(.16, 1, .3, 1);
+  --dur-micro: 160ms;
+  --dur-ui: 320ms;
+  --dur-reveal: 900ms;
+  --dur-scene: 1400ms;
+  --stagger: 80ms;
+  --reveal-distance: 28px;
+
+  /* 1.12 Camadas */
+  --z-float: 40;
+  --z-header: 50;
+  --z-overlay: 60;
+}
+
+/* 2. PONTE COM AS VARIÁVEIS ANTIGAS ======================================== */
+:root {
+  --ink: var(--color-text-strong);
+  --muted: var(--color-text-muted);
+  --line: var(--color-line);
+  --paper: var(--color-bg-alt);
+  --hot: var(--color-accent);
+  --dark: var(--dc-deep);
+  --sans: var(--font-sans);
+  --body: var(--font-sans);
+  --mono: var(--font-mono);
+}
+
+/* 3. BASE ================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  letter-spacing: var(--ls-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+/* Siglas com hífen (NR-12, NR-13...) ficam inteiras na mesma linha: use <abbr>NR-12</abbr> */
+abbr { white-space: nowrap; text-decoration: none; }
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+::selection {
+  background: var(--dc-blue-100);
+  color: var(--dc-navy);
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* 4. COMPONENTES =========================================================== */
+
+/* 4.1 Botões ----------------------------------------------------------------
+   .btn + variação: --primary (azul de destaque) | --navy (institucional)
+   | --white | --outline | --outline-light | --glass   · tamanhos: --sm | --lg
+   Compatível com as classes antigas: .btn.primary e .top-cta                */
+.btn {
+  --btn-bg: var(--dc-navy);
+  --btn-bg-hover: var(--dc-navy-hover);
+  --btn-fg: #fff;
+  --btn-border: transparent;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow);
+  font: var(--fw-semibold) .975rem/1.2 var(--font-sans);
+  letter-spacing: -.008em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    border-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--btn-bg-hover); color: var(--btn-fg); }
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.btn .icon { width: 1.15em; height: 1.15em; flex: none; }
+
+.btn--primary,
+.btn.primary,
+.top-cta {
+  --btn-bg: var(--dc-blue);
+  --btn-bg-hover: var(--dc-blue-hover);
+  --btn-fg: #fff;
+}
+.btn--primary:hover,
+.btn.primary:hover,
+.top-cta:hover { box-shadow: var(--btn-shadow), var(--shadow-accent); }
+.btn--navy { --btn-bg: var(--dc-navy); --btn-bg-hover: var(--dc-navy-hover); }
+.btn--white {
+  --btn-bg: #fff;
+  --btn-bg-hover: var(--dc-mist);
+  --btn-fg: var(--dc-navy);
+  --btn-shadow: var(--shadow-sm);
+}
+.btn--outline {
+  --btn-bg: transparent;
+  --btn-bg-hover: rgba(29, 36, 64, .05);
+  --btn-fg: var(--dc-navy);
+  --btn-border: var(--color-line-strong);
+  --btn-shadow: none;
+}
+.btn--outline:hover { border-color: var(--dc-navy); }
+.btn--outline-light {
+  --btn-bg: rgba(255, 255, 255, .04);
+  --btn-bg-hover: rgba(255, 255, 255, .12);
+  --btn-fg: #fff;
+  --btn-border: rgba(255, 255, 255, .3);
+  --btn-shadow: none;
+}
+.btn--outline-light:hover { border-color: rgba(255, 255, 255, .6); }
+.btn--glass {
+  --btn-bg: rgba(255, 255, 255, .12);
+  --btn-bg-hover: rgba(255, 255, 255, .2);
+  --btn-fg: #fff;
+  --btn-border: rgba(255, 255, 255, .22);
+  --btn-shadow: var(--glass-highlight-dark);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.btn--sm { min-height: 40px; padding: 0 1rem; font-size: .9rem; }
+.btn--lg { min-height: 56px; padding: 0 1.8rem; font-size: 1.04rem; }
+.btn--block { width: 100%; }
+@media (pointer: coarse) {
+  .btn { min-height: 52px; }
+  .btn--sm { min-height: 44px; }
+}
+@media (max-width: 620px) {
+  /* Quem amplia o espaçamento do texto no aparelho vê o rótulo em duas linhas,
+     em vez de cortado. No uso normal nada muda. */
+  .btn { text-align: center; white-space: normal; }
+}
+/* Celulares estreitos (320 a 380 px): menos respiro lateral, para o rótulo caber em uma linha */
+@media (max-width: 380px) { .btn--lg { padding: 0 1.1rem; } }
+@media (max-width: 359px) { .btn--lg { padding: 0 1rem; font-size: 1rem; } }
+
+/* Seta animada: a seta sai pela direita e outra entra pela esquerda */
+.btn__arrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  overflow: hidden;
+}
+.btn__arrow svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.btn__arrow svg + svg { transform: translateX(-140%); }
+.btn:hover .btn__arrow svg:first-child,
+.btn:focus-visible .btn__arrow svg:first-child,
+.link-arrow:hover .btn__arrow svg:first-child,
+.link-arrow:focus-visible .btn__arrow svg:first-child { transform: translateX(140%); }
+.btn:hover .btn__arrow svg + svg,
+.btn:focus-visible .btn__arrow svg + svg,
+.link-arrow:hover .btn__arrow svg + svg,
+.link-arrow:focus-visible .btn__arrow svg + svg { transform: translateX(0); }
+
+/* Reflexo de luz sutil: só nos CTAs principais (classe --shine) */
+.btn--shine::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--gradient-sheen);
+  transform: translateX(-130%);
+  transition: transform 900ms var(--ease-out);
+  pointer-events: none;
+}
+.btn--shine:hover::after,
+.btn--shine:focus-visible::after { transform: translateX(130%); }
+
+/* 4.2 Links ---------------------------------------------------------------- */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--color-accent);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.link-arrow:hover { color: var(--color-accent-hover); }
+.text-link {
+  color: var(--color-text-strong);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 100% 2px no-repeat;
+  padding-top: 3px;      /* área de toque de 24 px; a margem negativa mantém o texto no lugar */
+  margin-top: -3px;
+  padding-bottom: 3px;
+  transition: color var(--dur-ui) var(--ease-out), background-size var(--dur-ui) var(--ease-out);
+}
+.text-link:hover { color: var(--color-accent); background-size: 100% 1px; }
+
+/* 4.3 Rótulos técnicos (eyebrow) e etiquetas ------------------------------ */
+.ds-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0 0 1.1rem;
+  color: var(--color-accent);
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.ds-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+.theme-dark .ds-eyebrow { color: var(--color-dark-accent); }
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 28px;
+  padding: 0 .75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: var(--fw-medium) var(--fs-caption)/1 var(--font-mono);
+  letter-spacing: .02em;
+}
+
+/* 4.4 Tipografia (para as novas seções) ----------------------------------- */
+.ds-display-xl,
+.ds-display,
+.ds-h1,
+.ds-h2,
+.ds-h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-family: var(--font-sans);
+  font-weight: var(--fw-semibold);
+}
+.ds-display-xl { font-size: var(--fs-display-xl); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+.ds-display { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+.ds-h1 { font-size: var(--fs-h1); line-height: var(--lh-heading); letter-spacing: var(--ls-heading); }
+.ds-h2 { font-size: var(--fs-h2); line-height: var(--lh-heading); letter-spacing: var(--ls-heading); }
+.ds-h3 { font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--ls-tight); }
+.ds-lead { font-size: var(--fs-lead); line-height: 1.5; color: var(--color-text); }
+.ds-body { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); }
+.ds-small { font-size: var(--fs-small); line-height: 1.55; color: var(--color-text-muted); }
+.ds-mono { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: .02em; }
+.theme-dark { color: var(--color-dark-text); }
+.theme-dark :is(.ds-display-xl, .ds-display, .ds-h1, .ds-h2, .ds-h3) { color: var(--color-dark-text-strong); }
+.theme-dark :is(.ds-lead, .ds-body) { color: var(--color-dark-text); }
+.theme-dark .ds-small { color: var(--color-dark-text-muted); }
+
+/* 4.5 Vidro (glassmorphism seletivo) -------------------------------------- */
+.glass {
+  background: var(--glass-light-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); /* Safari antigo: valores fixos (= --glass-blur e --glass-saturate) */
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-light-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
+.glass--dark {
+  background: var(--glass-dark-bg);
+  border-color: var(--glass-dark-border);
+  box-shadow: var(--glass-highlight-dark), var(--shadow-lg);
+  color: var(--color-dark-text);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255, 255, 255, .94); }
+  .glass--dark { background: rgba(13, 20, 26, .9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass--dark { background: rgba(13, 20, 26, .94); }
+}
+
+/* 4.6 Cartões --------------------------------------------------------------- */
+.ds-card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  transition:
+    transform var(--dur-ui) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out),
+    border-color var(--dur-ui) var(--ease-out);
+}
+.ds-card--interactive:hover,
+.ds-card--interactive:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-md);
+}
+.ds-card__media { overflow: hidden; aspect-ratio: 16 / 10; background: var(--color-bg-sunken); }
+.ds-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease-out);
+}
+.ds-card--interactive:hover .ds-card__media img { transform: scale(1.045); }
+
+/* 4.7 Fundos e luz ---------------------------------------------------------- */
+.bg-white { background: var(--color-bg); }
+.bg-mist { background: var(--color-bg-alt); }
+.bg-night { background: var(--gradient-night); color: var(--color-dark-text); }
+.bg-blueprint { background-image: var(--blueprint-grid-light); background-size: var(--blueprint-size); }
+/* A grade usa 2 camadas e a noite usa 3: um tamanho para cada camada */
+.bg-night.bg-blueprint,
+.theme-dark .bg-blueprint {
+  background-image: var(--blueprint-grid-dark), var(--gradient-night);
+  background-size: var(--blueprint-size), var(--blueprint-size), auto, auto, auto;
+}
+
+/* 4.8 Ajustes de leitura nas páginas existentes (contraste AA) ----------- */
+.detail-aside .aside-index span,
+.scope-num { color: var(--color-accent-text); }
+.overview-label,
+.scope-label,
+.aside-note span { color: var(--color-text-muted); }
+
+/* 5. MOVIMENTO ============================================================== */
+/* Os elementos só ficam ocultos quando o motion.js confirma que está ativo
+   (classe .ds-motion no <html>). Se o JavaScript falhar, tudo aparece. */
+.ds-motion [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out),
+    clip-path var(--dur-reveal) var(--ease-emphasis);
+  transition-delay: calc(var(--reveal-index, 0) * var(--stagger));
+  will-change: opacity, transform;
+}
+.ds-motion [data-reveal="fade"] { transform: none; }
+.ds-motion [data-reveal="mask"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-5rem -5rem 100%);
+}
+.ds-motion [data-reveal="scale"] { transform: scale(.96); }
+.ds-motion [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+/* A máscara termina com folga para fora da caixa, do tamanho da maior sombra: um
+   recorte rente cortaria a sombra, o anel de foco, a cedilha e as pernas de g, p e q.
+   Os outros tipos não têm recorte nenhum. */
+.ds-motion [data-reveal="mask"].is-revealed { clip-path: inset(-5rem); }
+/* =============================================================================
+   WHATSAPP FLUTUANTE (Fase 5 do redesign)
+   Cápsula compacta no canto inferior direito, com o ícone oficial do WhatsApp.
+   Mostra "Fale com um especialista" ao passar o mouse, ao receber foco do
+   teclado e uma vez quando aparece. Sem pulsação contínua.
+   Com JavaScript (whatsapp.js) aparece após uma pequena rolagem e sai de cena
+   sobre o formulário de contato, o rodapé e o menu do celular.
+   Sem JavaScript fica sempre visível e o link funciona normalmente.
+   ========================================================================== */
+.dc-wa {
+  --wa-size: 56px;
+  position: fixed;
+  right: max(20px, calc(env(safe-area-inset-right) + 12px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: var(--z-float);
+  display: grid;
+  grid-template-columns: minmax(0, 0fr) var(--wa-size);
+  align-items: center;
+  height: var(--wa-size);
+  border-radius: var(--radius-pill);
+  background: rgba(29, 36, 64, .9);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 18px 40px -18px rgba(4, 9, 18, .72),
+    0 4px 12px -6px rgba(4, 9, 18, .4);
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    grid-template-columns .55s var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out),
+    opacity .45s var(--ease-out),
+    transform .55s var(--ease-out),
+    visibility 0s linear 0s;
+}
+.dc-wa__label {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 0;
+  font: var(--fw-semibold) .9375rem/1 var(--font-sans);
+  letter-spacing: -.006em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .3s var(--ease-out), padding-left .55s var(--ease-out);
+}
+.dc-wa__icon {
+  display: grid;
+  place-items: center;
+  width: var(--wa-size);
+  height: var(--wa-size);
+}
+.dc-wa__icon svg {
+  width: 26px;
+  height: 26px;
+  fill: #25D366;                /* verde oficial do WhatsApp */
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+/* Aberto: ao receber foco, uma vez ao aparecer e ao passar o mouse */
+.dc-wa:focus-visible,
+.dc-wa.is-open { grid-template-columns: minmax(0, 1fr) var(--wa-size); }
+.dc-wa:focus-visible .dc-wa__label,
+.dc-wa.is-open .dc-wa__label { padding-left: 22px; opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .dc-wa:hover { grid-template-columns: minmax(0, 1fr) var(--wa-size); background-color: rgba(29, 36, 64, .97); }
+  .dc-wa:hover .dc-wa__label { padding-left: 22px; opacity: 1; }
+  .dc-wa:hover .dc-wa__icon svg { transform: scale(1.06); }
+}
+.dc-wa:active { transform: scale(.97); }
+.dc-wa:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 3px; }
+/* Com JavaScript: escondido até a hora de aparecer */
+html.js .dc-wa:not(.is-in) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 16px, 0) scale(.94);
+  transition:
+    grid-template-columns .55s var(--ease-out),
+    opacity .3s var(--ease-out),
+    transform .35s var(--ease-out),
+    visibility 0s linear .35s;
+}
+@media (max-width: 620px) {
+  .dc-wa {
+    --wa-size: 52px;
+    right: max(14px, calc(env(safe-area-inset-right) + 10px));
+    bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  }
+  .dc-wa__icon svg { width: 25px; height: 25px; }
+  .dc-wa:focus-visible .dc-wa__label,
+  .dc-wa.is-open .dc-wa__label { padding-left: 18px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dc-wa { background: #1D2440; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print {
+  .dc-wa { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ds-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+@media print {
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}

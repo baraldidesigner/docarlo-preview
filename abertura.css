@@ -1,0 +1,566 @@
+@charset "UTF-8";
+/* =============================================================================
+   DOCARLO ENGENHARIA · ABERTURA DA PÁGINA INICIAL (Fase 2 do redesign)
+
+   Dois modos, com o mesmo HTML:
+   • Base: abertura em tela cheia e, logo abaixo, as três frases em cartões.
+     Vale para o celular, para quem desativa as animações e se o JavaScript falhar.
+   • Narrativa (html.js + tela a partir de 701 × 620 px): o palco fica fixo
+     enquanto a página rola e as frases se sucedem sobre as fotos.
+     A rolagem nunca é bloqueada: o conteúdo segue logo depois.
+   Depende dos tokens de design-system.css e de --header-h (menu.css).
+   ========================================================================== */
+
+.dc-hero {
+  --hero-h: 100vh;
+  --hero-w: min(var(--measure, 1160px), 85%);
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  background: var(--dc-deep);
+  color: #fff;
+}
+@supports (height: 100svh) { .dc-hero { --hero-h: 100svh; } }
+@media (max-width: 1000px) { .dc-hero { --hero-w: 90%; } }
+
+.dc-hero__stage { position: relative; }
+
+/* ---------------------------------------------------------------------------
+   1. Camadas visuais: foto, véu de contraste e detalhes técnicos
+   ------------------------------------------------------------------------ */
+.dc-hero__media,
+.dc-hero__veil,
+.dc-hero__tech {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(var(--hero-h), 600px);
+  pointer-events: none;
+}
+.dc-hero__media { z-index: -3; overflow: hidden; background: var(--dc-deep); }
+.dc-hero__veil {
+  z-index: -2;
+  background:
+    linear-gradient(180deg, rgba(13, 20, 26, .66) 0%, rgba(13, 20, 26, 0) 24%),
+    linear-gradient(0deg, rgba(13, 20, 26, .95) 0%, rgba(13, 20, 26, .45) 20%, rgba(13, 20, 26, 0) 42%),
+    linear-gradient(90deg, rgba(13, 20, 26, .97) 0%, rgba(15, 22, 36, .88) 30%, rgba(22, 29, 52, .4) 55%, rgba(22, 29, 52, 0) 76%),
+    radial-gradient(52% 64% at 82% 34%, rgba(23, 107, 224, .13), rgba(23, 107, 224, 0) 70%);
+}
+.dc-hero__tech { z-index: -1; overflow: hidden; }
+
+.dc-hero__shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: opacity 1.1s var(--ease-out);
+}
+.dc-hero__shot img,
+.dc-beat__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dc-hero__shot img { object-position: 74% 50%; transform-origin: 74% 50%; }
+
+/* Grade de desenho técnico, concentrada na área da peça */
+.dc-hero__grid {
+  position: absolute;
+  inset: 0;
+  background-image: var(--blueprint-grid-dark);
+  background-size: var(--blueprint-size), var(--blueprint-size);
+  -webkit-mask-image: radial-gradient(46% 58% at 76% 44%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(46% 58% at 76% 44%, #000 0%, transparent 100%);
+  opacity: .6;
+}
+
+/* Cantoneiras de enquadramento, como num visor de medição */
+.dc-hero__frame { position: absolute; top: 19%; bottom: 27%; left: 55%; right: 6%; }
+.dc-hero__frame > i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid rgba(255, 255, 255, .42);
+}
+.dc-hero__frame > i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; transform-origin: top left; }
+.dc-hero__frame > i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; transform-origin: top right; }
+.dc-hero__frame > i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; transform-origin: bottom left; }
+.dc-hero__frame > i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; transform-origin: bottom right; }
+.dc-hero__caption {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 16px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--fw-medium) .72rem/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .84);
+  /* Etiqueta técnica: fundo discreto garante leitura sobre qualquer parte da foto */
+  padding: 7px 10px 7px 9px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: var(--radius-xs);
+  background: rgba(13, 20, 26, .6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.dc-hero__caption::before { content: ""; width: 6px; height: 6px; background: var(--dc-blue-300); }
+.dc-hero__axis {
+  position: absolute;
+  right: -4px;
+  top: calc(100% + 6px);
+  width: 46px;
+  height: 46px;
+  color: rgba(255, 255, 255, .5);
+  overflow: visible;
+}
+.dc-hero__axis text { font: 500 7px var(--font-mono); fill: currentColor; }
+
+/* Linha de varredura: passa uma vez pela peça na entrada */
+.dc-hero__scanline {
+  position: absolute;
+  left: 46%;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(136, 185, 255, 0), rgba(136, 185, 255, .85) 35%, rgba(136, 185, 255, .85) 70%, rgba(136, 185, 255, 0));
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   2. Conteúdo principal
+   ------------------------------------------------------------------------ */
+.dc-hero__intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: max(var(--hero-h), 600px);
+  padding: calc(var(--header-h, 80px) + clamp(16px, 5vh, 56px)) 0 clamp(20px, 3.6vh, 36px);
+}
+.dc-hero__copy { margin-top: auto; margin-bottom: auto; }
+
+.dc-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(16px, 2.6vh, 28px);
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--dc-blue-200);
+}
+.dc-hero__eyebrow::before { content: ""; flex: none; width: 28px; height: 1px; background: currentColor; }
+.dc-hero__eyebrow span { opacity: .6; }
+
+.dc-hero__title {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  font-size: min(clamp(2.5rem, 1rem + 4vw, 4.75rem), 9.4vh);
+  line-height: 1.02;
+  letter-spacing: var(--ls-display);
+  color: #fff;
+}
+/* Cada linha fica numa "janela" para a entrada por máscara. A altura de linha é a distância
+   real entre as linhas: se uma delas quebra em duas (celular), o ritmo continua igual. */
+.dc-line {
+  display: block;
+  overflow: hidden;
+  line-height: 1.12;
+  padding: .05em 0 .09em;
+  margin: -.1em 0 -.14em;
+}
+.dc-line > span { display: inline-block; }
+
+.dc-hero__lead {
+  max-width: 21.2em;
+  margin: clamp(18px, 3vh, 30px) 0 0;
+  font-size: clamp(.9375rem, 3vh, var(--fs-lead)); /* acompanha a altura da tela, sem ficar abaixo de 15 px */
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .8);
+}
+.dc-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 4.2vh, 40px); }
+.dc-hero__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;                                   /* área de toque de 24 px ou mais */
+  margin-top: calc(clamp(14px, 2.2vh, 20px) - 3px); /* as margens compensam o espaço extra */
+  margin-bottom: -3px;
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, .72);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.dc-hero__phone .icon { flex: none; width: 18px; height: 18px; color: var(--dc-blue-300); }
+.dc-hero__phone b { color: #fff; font-weight: var(--fw-semibold); }
+.dc-hero__phone:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.dc-hero__phone:focus-visible,
+.dc-hero__refs a:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 4px; }
+
+/* Rodapé da abertura: referências técnicas e convite à rolagem */
+.dc-hero__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(28px, 5vh, 56px);
+  padding-top: clamp(16px, 2.4vh, 22px);
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.dc-hero__refs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(20px, 3vw, 44px); }
+.dc-hero__refs-label {
+  margin: 0;
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .6);
+}
+.dc-hero__refs a { display: flex; align-items: center; gap: 12px; border-radius: var(--radius-sm); color: #fff; text-decoration: none; }
+.dc-hero__refs .icon { flex: none; width: 22px; height: 22px; color: var(--dc-blue-300); }
+.dc-hero__refs b,
+.dc-hero__refs small { display: block; }
+.dc-hero__refs b { font: var(--fw-semibold) .95rem/1.25 var(--font-sans); letter-spacing: .02em; }
+.dc-hero__refs small { font-size: .8rem; line-height: 1.35; color: rgba(255, 255, 255, .66); transition: color var(--dur-ui) var(--ease-out); }
+.dc-hero__refs a:hover small { color: #fff; }
+.dc-hero__cue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .62);
+}
+.dc-hero__cue span { position: relative; width: 1px; height: 30px; overflow: hidden; background: rgba(255, 255, 255, .2); }
+.dc-hero__cue span::after { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 12px; background: #fff; transform: translateY(-14px); }
+
+/* ---------------------------------------------------------------------------
+   3. As três frases (modo base: cartões abaixo da abertura)
+   ------------------------------------------------------------------------ */
+.dc-hero__beats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 32px);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: clamp(64px, 9vw, 120px) 0;
+  list-style: none;
+}
+.dc-beat__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: #0A1016;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.dc-beat__media picture { display: block; position: absolute; inset: 0; }
+.dc-scan { position: absolute; inset: 0; mix-blend-mode: screen; }
+.dc-scan picture { position: absolute; inset: 0; display: block; }
+.dc-scan img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dc-beat__body { padding-top: 22px; }
+.dc-beat__index {
+  margin: 0;
+  font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+  letter-spacing: .12em;
+  color: var(--dc-blue-300);
+}
+.dc-beat__index span { color: rgba(255, 255, 255, .5); }
+.dc-beat__title {
+  margin: 12px 0 16px;
+  font-weight: var(--fw-semibold);
+  font-size: clamp(1.6rem, 1.15rem + 1.3vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: var(--ls-heading);
+  color: #fff;
+}
+.dc-beat__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dc-beat__tags li {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .05);
+  font-size: .82rem;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, .86);
+}
+.dc-hero__progress { display: none; }
+
+/* Cartões surgem ao entrar na tela (só com JavaScript e animações ativas) */
+.dc-hero.is-ready .dc-beat {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity .8s var(--ease-out), transform 1s var(--ease-out);
+}
+.dc-hero.is-ready .dc-beat:nth-child(2) { transition-delay: 90ms; }
+.dc-hero.is-ready .dc-beat:nth-child(3) { transition-delay: 180ms; }
+.dc-hero.is-ready .dc-beat.is-in { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------------------
+   4. Entrada animada (só CSS: funciona mesmo se o JavaScript falhar)
+   O estado final é o estado normal da página, então nada fica invisível.
+   ------------------------------------------------------------------------ */
+@keyframes dc-hero-image { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: none; } }
+@keyframes dc-hero-rise { from { transform: translate3d(0, 108%, 0); } to { transform: none; } }
+@keyframes dc-hero-fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes dc-hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dc-hero-corner { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes dc-hero-scan {
+  0% { opacity: 0; transform: translate3d(0, 14vh, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(0, 74vh, 0); }
+}
+@keyframes dc-hero-cue { 0% { transform: translateY(-14px); } 65%, 100% { transform: translateY(32px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dc-hero__shot { animation: dc-hero-image 1.8s var(--ease-out) backwards; }
+  .dc-hero__eyebrow { animation: dc-hero-fade-up .9s var(--ease-out) .18s backwards; }
+  .dc-hero__title .dc-line > span { animation: dc-hero-rise 1.1s var(--ease-out) backwards; }
+  .dc-hero__title .dc-line:nth-child(1) > span { animation-delay: .3s; }
+  .dc-hero__title .dc-line:nth-child(2) > span { animation-delay: .4s; }
+  .dc-hero__title .dc-line:nth-child(3) > span { animation-delay: .5s; }
+  .dc-hero__lead { animation: dc-hero-fade-up .9s var(--ease-out) .68s backwards; }
+  .dc-hero__actions { animation: dc-hero-fade-up .9s var(--ease-out) .82s backwards; }
+  .dc-hero__phone { animation: dc-hero-fade-up .9s var(--ease-out) .94s backwards; }
+  .dc-hero__foot { animation: dc-hero-fade 1s var(--ease-out) 1.05s backwards; }
+  .dc-hero__grid { animation: dc-hero-fade 1.6s var(--ease-out) .9s backwards; }
+  .dc-hero__frame > i { animation: dc-hero-corner .8s var(--ease-out) backwards; }
+  .dc-hero__frame > i:nth-child(1) { animation-delay: 1.05s; }
+  .dc-hero__frame > i:nth-child(2) { animation-delay: 1.12s; }
+  .dc-hero__frame > i:nth-child(3) { animation-delay: 1.19s; }
+  .dc-hero__frame > i:nth-child(4) { animation-delay: 1.26s; }
+  .dc-hero__caption,
+  .dc-hero__axis { animation: dc-hero-fade .9s var(--ease-out) 1.4s backwards; }
+  .dc-hero__scanline { animation: dc-hero-scan 2.4s var(--ease-in-out) 1s backwards; }
+  /* 2 voltas (4,8 s): movimento automático com mais de 5 s exigiria um botão de pausa */
+  .dc-hero__cue span::after { animation: dc-hero-cue 2.4s var(--ease-in-out) 2s 2; }
+}
+
+/* ---------------------------------------------------------------------------
+   5. Narrativa ao rolar (computador e tablet)
+   html.js é marcado por um script mínimo no <head>, antes da primeira pintura,
+   para a página já nascer com a altura certa (sem saltos de layout).
+   ------------------------------------------------------------------------ */
+@media (min-width: 701px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  html.js .dc-hero { height: 290vh; }
+  @supports (height: 100svh) { html.js .dc-hero { height: 290svh; } }
+  html.js .dc-hero__stage { position: sticky; top: 0; height: var(--hero-h); overflow: hidden; overflow: clip; }
+  html.js .dc-hero__media,
+  html.js .dc-hero__veil,
+  html.js .dc-hero__tech { height: 100%; }
+
+  /* A abertura sai de cena aos poucos, acompanhando a rolagem */
+  html.js .dc-hero__intro {
+    height: 100%;
+    min-height: 0;
+    opacity: calc(1 - var(--intro-out, 0));
+    transform: translate3d(0, calc(var(--intro-out, 0) * -56px), 0);
+  }
+  html.js .dc-hero.is-intro-gone .dc-hero__intro { visibility: hidden; }
+  html.js .dc-hero__shot img { transform: scale(calc(1 + var(--intro-out, 0) * .05)); }
+  html.js .dc-hero[data-beat]:not([data-beat="0"]) .dc-hero__shot { opacity: 0; }
+
+  /* Frases sobre o palco */
+  html.js .dc-hero__beats {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  html.js .dc-hero.is-ready .dc-beat { opacity: 1; transform: none; }
+  html.js .dc-beat__media {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 0;
+    transform: scale(calc(1.03 + var(--local, 0) * .05));
+    transition: opacity 1s var(--ease-out);
+  }
+  html.js .dc-beat.is-active .dc-beat__media { opacity: 1; }
+  html.js .dc-beat__media img { object-position: 74% 50%; }
+
+  /* Frase 3: a peça física "vira" modelo digital conforme a rolagem */
+  html.js .dc-scan {
+    overflow: hidden;
+    transform: translate3d(0, calc((var(--scan, 0) - 1) * 100%), 0);
+  }
+  html.js .dc-scan picture { transform: translate3d(0, calc((1 - var(--scan, 0)) * 100%), 0); }
+  html.js .dc-scan::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(136, 185, 255, 0) 38%, rgba(136, 185, 255, .9) 58%, rgba(136, 185, 255, .9) 86%, rgba(136, 185, 255, 0));
+    opacity: calc(1 - var(--scan, 0));
+  }
+
+  html.js .dc-beat__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    width: var(--hero-w);
+    margin-inline: auto;
+    padding: 0;
+    transform: translateY(-42%);
+    opacity: 0;
+    transition: opacity .5s var(--ease-out);
+  }
+  html.js .dc-beat.is-active .dc-beat__body { opacity: 1; transition-duration: .25s; }
+  html.js .dc-beat__title {
+    max-width: 11ch;
+    margin: 20px 0 28px;
+    font-size: min(clamp(2.75rem, 1.2rem + 4.2vw, 5.25rem), 10vh);
+    line-height: 1.02;
+    letter-spacing: var(--ls-display);
+  }
+  html.js .dc-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .1em 0 .14em; margin: -.1em 0 -.14em; }
+  html.js .dc-w > span {
+    display: inline-block;
+    transform: translate3d(0, 130%, 0);
+    transition: transform .85s var(--ease-out);
+    transition-delay: calc(var(--wi, 0) * 40ms);
+  }
+  html.js .dc-beat.is-active .dc-w > span { transform: none; transition-delay: calc(.12s + var(--wi, 0) * 60ms); }
+  html.js .dc-beat.is-past .dc-w > span { transform: translate3d(0, -130%, 0); }
+  html.js .dc-beat__index,
+  html.js .dc-beat__tags li {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition: opacity .45s var(--ease-out), transform .6s var(--ease-out);
+  }
+  html.js .dc-beat__tags li {
+    border-color: rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+  html.js .dc-beat.is-active .dc-beat__index { opacity: 1; transform: none; transition-delay: .1s; }
+  html.js .dc-beat.is-active .dc-beat__tags li { opacity: 1; transform: none; transition-delay: .45s; }
+  html.js .dc-beat.is-active .dc-beat__tags li:nth-child(2) { transition-delay: .52s; }
+  html.js .dc-beat.is-active .dc-beat__tags li:nth-child(3) { transition-delay: .59s; }
+
+  /* Indicador de progresso da narrativa */
+  html.js .dc-hero__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(20px, 3.6vh, 36px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    width: var(--hero-w);
+    margin-inline: auto;
+    font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+    letter-spacing: .12em;
+    color: rgba(255, 255, 255, .6);
+    opacity: var(--intro-out, 0);
+    pointer-events: none;
+  }
+  html.js .dc-hero__bars { display: flex; gap: 6px; }
+  html.js .dc-hero__bars i { position: relative; width: 40px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, .2); }
+  html.js .dc-hero__bars i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    transform: scaleX(var(--fill, 0));
+    transform-origin: left center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   6. Tablet
+   ------------------------------------------------------------------------ */
+@media (max-width: 1040px) {
+  .dc-hero__veil {
+    background:
+      linear-gradient(180deg, rgba(13, 20, 26, .7) 0%, rgba(13, 20, 26, 0) 26%),
+      linear-gradient(0deg, rgba(13, 20, 26, .96) 0%, rgba(13, 20, 26, .55) 30%, rgba(13, 20, 26, 0) 55%),
+      linear-gradient(90deg, rgba(13, 20, 26, .92) 0%, rgba(15, 22, 36, .72) 45%, rgba(22, 29, 52, .25) 80%);
+  }
+  .dc-hero__frame,
+  .dc-hero__cue { display: none; }
+  .dc-hero__refs-label { flex-basis: 100%; }
+  .dc-hero__beats { grid-template-columns: 1fr; gap: 40px; }
+  .dc-beat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .dc-beat__body { padding-top: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   7. Celular: foto no alto, texto logo abaixo
+   ------------------------------------------------------------------------ */
+@media (max-width: 700px) {
+  .dc-hero__media,
+  .dc-hero__veil,
+  .dc-hero__tech { height: 66vh; min-height: 420px; }
+  @supports (height: 100svh) {
+    .dc-hero__media,
+    .dc-hero__veil,
+    .dc-hero__tech { height: 66svh; }
+  }
+  .dc-hero__shot img { object-position: 58% 50%; transform-origin: 58% 50%; }
+  .dc-hero__veil {
+    background:
+      linear-gradient(180deg, rgba(13, 20, 26, .62) 0%, rgba(13, 20, 26, 0) 22%, rgba(13, 20, 26, 0) 38%, rgba(13, 20, 26, .78) 70%, #0D141A 100%),
+      radial-gradient(70% 50% at 70% 30%, rgba(23, 107, 224, .14), rgba(23, 107, 224, 0) 70%);
+  }
+  .dc-hero__grid {
+    -webkit-mask-image: radial-gradient(70% 50% at 60% 36%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(70% 50% at 60% 36%, #000 0%, transparent 100%);
+  }
+  .dc-hero__frame,
+  .dc-hero__scanline,
+  .dc-hero__cue { display: none; }
+  .dc-hero__intro {
+    min-height: 0;
+    padding-top: calc(var(--header-h, 68px) + 30vh);
+    padding-bottom: 0;
+  }
+  .dc-hero__copy { margin: 0 auto; }
+  .dc-hero__title { font-size: clamp(2.35rem, 1.2rem + 5.6vw, 3rem); line-height: 1.04; }
+  .dc-line { line-height: 1.14; }
+  .dc-hero__lead { font-size: 1.0625rem; }
+  .dc-hero__actions { flex-direction: column; }
+  .dc-hero__actions .btn { width: 100%; }
+  .dc-hero__foot { display: block; margin-top: 40px; padding-top: 22px; }
+  .dc-hero__refs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px 12px; }
+  .dc-hero__refs-label { grid-column: 1 / -1; }
+  .dc-hero__refs a { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dc-hero__refs small { font-size: var(--fs-label); }
+  .dc-hero__beats { gap: 48px; padding: 64px 0 72px; }
+  .dc-beat { display: block; }
+  .dc-beat__body { padding-top: 20px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dc-beat__tags li, .dc-hero__caption { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 20, 26, .85); }
+}
+@media print {
+  .dc-hero { height: auto; }
+  .dc-hero__tech, .dc-hero__cue, .dc-hero__progress { display: none; }
+}
+
+/* Celulares estreitos (320 a 380 px): a linha acima do título cabe em uma linha só */
+@media (max-width: 380px) {
+  .dc-hero__eyebrow { gap: 8px; letter-spacing: .08em; }
+  .dc-hero__eyebrow::before { width: 20px; }
+}
+@media (max-width: 359px) {
+  .dc-hero__eyebrow { gap: 6px; letter-spacing: .02em; }
+  .dc-hero__eyebrow::before { width: 14px; }
+}

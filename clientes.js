@@ -8,6 +8,7 @@
   const pauseButton = root.querySelector(".docarlo-clientes__pausa");
   if (!viewport || !track || !sequence || !pauseButton) return;
 
+  const pauseLabel = pauseButton.querySelector(".docarlo-clientes__rotulo") || pauseButton;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const SPEED = 25;
   let copy = null;
@@ -21,7 +22,7 @@
 
   function resetPause() {
     root.classList.remove("docarlo-clientes--pausado");
-    pauseButton.textContent = "Pausar";
+    pauseLabel.textContent = "Pausar";
     pauseButton.setAttribute("aria-label", "Pausar movimento da faixa de clientes");
     pauseButton.setAttribute("aria-pressed", "false");
   }
@@ -51,7 +52,7 @@
 
   pauseButton.addEventListener("click", () => {
     const paused = root.classList.toggle("docarlo-clientes--pausado");
-    pauseButton.textContent = paused ? "Continuar" : "Pausar";
+    pauseLabel.textContent = paused ? "Continuar" : "Pausar";
     pauseButton.setAttribute("aria-label", paused
       ? "Retomar movimento da faixa de clientes"
       : "Pausar movimento da faixa de clientes");
@@ -77,11 +78,26 @@
     window.addEventListener("resize", measureLoop, { passive: true });
   }
 
-  if (reducedMotion.addEventListener) {
-    reducedMotion.addEventListener("change", configureMotion);
-  } else {
-    reducedMotion.addListener(configureMotion);
+  // A cópia da faixa baixaria os 18 logotipos assim que a página abre
+  // (imagens copiadas por script não esperam a rolagem). Por isso o movimento
+  // só é montado quando a seção se aproxima da tela.
+  function start() {
+    if (reducedMotion.addEventListener) {
+      reducedMotion.addEventListener("change", configureMotion);
+    } else {
+      reducedMotion.addListener(configureMotion);
+    }
+    configureMotion();
   }
 
-  configureMotion();
+  if ("IntersectionObserver" in window) {
+    const nearby = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      nearby.disconnect();
+      start();
+    }, { rootMargin: "800px 0px" });
+    nearby.observe(root);
+  } else {
+    start();
+  }
 })();

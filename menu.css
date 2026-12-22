@@ -1,0 +1,328 @@
+@charset "UTF-8";
+/* =============================================================================
+   DOCARLO ENGENHARIA · MENU PRINCIPAL (Fase 2 do redesign)
+   - No topo: integrado ao fundo (transparente).
+   - Ao rolar: cápsula flutuante de vidro azul institucional.
+   - Indicador animado da seção ativa e menu próprio para celular.
+   Depende dos tokens de design-system.css.
+   ========================================================================== */
+:root {
+  --header-h: 80px;
+  --header-h-compact: 60px;
+  --header-gap: 12px;
+}
+html { scroll-padding-top: calc(var(--header-h-compact) + var(--header-gap) + 24px); }
+
+/* Atalho de teclado "Pular para o conteúdo": aparece só com o foco,
+   sempre por cima do menu fixo */
+.skip:focus {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: calc(var(--z-header) + 10);
+  width: auto;
+  height: auto;
+  padding: 1rem 1.4rem;
+  clip-path: none;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--color-text-strong);
+  font: var(--fw-semibold) var(--fs-small)/1 var(--font-sans);
+  text-decoration: none;
+  outline: 2px solid var(--dc-blue);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff, var(--shadow-lg);
+}
+
+.dc-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  padding-top: 0;
+  pointer-events: none;
+  transition: padding-top var(--dur-ui) var(--ease-out);
+}
+.dc-header.is-compact,
+.dc-header.is-menu-open,
+html:not(.js) .dc-header { padding-top: var(--header-gap); }
+
+.dc-header__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(.75rem, 2vw, 2rem);
+  width: min(calc(var(--measure, 1160px) + 48px), calc(100% - 24px));
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  pointer-events: auto;
+  transition: height var(--dur-ui) var(--ease-out), padding var(--dur-ui) var(--ease-out);
+}
+/* Vidro: fica num pseudo-elemento para aparecer suavemente */
+.dc-header__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(22, 29, 52, .86);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 44px -20px rgba(4, 9, 18, .6);
+  opacity: 0;
+  transform: scale(.985);
+  transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+}
+.dc-header.is-compact .dc-header__bar,
+.dc-header.is-menu-open .dc-header__bar,
+html:not(.js) .dc-header .dc-header__bar { height: var(--header-h-compact); padding: 0 10px 0 22px; }
+.dc-header.is-compact .dc-header__bar::before,
+.dc-header.is-menu-open .dc-header__bar::before,
+html:not(.js) .dc-header .dc-header__bar::before { opacity: 1; transform: none; }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .dc-header__bar::before { background: rgba(22, 29, 52, .96); }
+}
+
+/* Logotipo oficial: versão branca sobre fundos escuros, escura sobre fundos claros */
+.dc-header__brand {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.dc-header__logo {
+  display: block;
+  width: auto;
+  height: 52px;
+  transition: opacity var(--dur-ui) var(--ease-out), height var(--dur-ui) var(--ease-out);
+}
+.dc-header__logo--dark { position: absolute; top: 0; left: 0; opacity: 0; }
+.dc-header.is-compact .dc-header__logo,
+.dc-header.is-menu-open .dc-header__logo,
+html:not(.js) .dc-header .dc-header__logo { height: 42px; }
+
+/* Navegação */
+.dc-nav { position: relative; margin-left: auto; }
+.dc-nav__list { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dc-nav__list a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: rgba(255, 255, 255, .74);
+  font: var(--fw-medium) .9375rem/1 var(--font-sans);
+  letter-spacing: -.006em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.dc-nav__list a:hover,
+.dc-nav__list a[aria-current] { color: #fff; }
+.dc-nav__list a:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 2px; }
+.dc-nav__indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--ind-w, 0);
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  opacity: 0;
+  transform: translate(var(--ind-x, 0), -50%);
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+  pointer-events: none;
+}
+.dc-nav__indicator.is-visible { opacity: 1; }
+.dc-nav__indicator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--dc-blue-300);
+  opacity: var(--ind-dot, 1);
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+
+.dc-header__cta { flex: none; }
+.dc-header__cta.btn { min-height: 42px; padding: 0 1.1rem; font-size: .9rem; }
+
+/* Botão do menu (celular e tablet) */
+.dc-header__toggle {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+}
+@media (hover: hover) { .dc-header__toggle:hover { background: rgba(255, 255, 255, .14); } }
+.dc-header__toggle:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 2px; }
+.dc-burger { position: relative; display: block; width: 18px; height: 12px; }
+.dc-burger i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .4s var(--ease-out), top .4s var(--ease-out);
+}
+.dc-burger i:first-child { top: 2px; }
+.dc-burger i:last-child { top: 8.4px; }
+.dc-header__toggle[aria-expanded="true"] .dc-burger i:first-child { top: 5.2px; transform: rotate(45deg); }
+.dc-header__toggle[aria-expanded="true"] .dc-burger i:last-child { top: 5.2px; transform: rotate(-45deg); }
+
+/* Menu do celular: painel em tela cheia */
+.dc-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-header) - 1);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--header-h-compact) + var(--header-gap) + 28px) var(--gutter) max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(80% 50% at 100% 0%, rgba(23, 107, 224, .22), transparent 70%),
+    rgba(11, 17, 24, .94);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s var(--ease-out), visibility 0s linear .45s;
+}
+.dc-sheet.is-open,
+html:not(.dc-menu-ready) .dc-sheet:target { opacity: 1; visibility: visible; transition: opacity .45s var(--ease-out), visibility 0s; }
+.dc-sheet__label {
+  margin: 0 0 .75rem;
+  color: rgba(255, 255, 255, .6);
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.dc-sheet__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, .1); }
+.dc-sheet__list li {
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s var(--ease-out), transform .7s var(--ease-out);
+}
+.dc-sheet.is-open .dc-sheet__list li,
+html:not(.dc-menu-ready) .dc-sheet:target .dc-sheet__list li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 50ms + 90ms);
+}
+.dc-sheet__list a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  color: #fff;
+  font: var(--fw-semibold) clamp(1.6rem, 6.4vw, 2.2rem)/1.1 var(--font-sans);
+  letter-spacing: -.024em;
+  text-decoration: none;
+}
+.dc-sheet__list a span {
+  min-width: 1.6rem;
+  color: var(--dc-blue-300);
+  font: var(--fw-medium) .75rem/1 var(--font-mono);
+  letter-spacing: .04em;
+}
+.dc-sheet__list a[aria-current]::after {
+  content: "";
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--dc-blue-300);
+}
+.dc-sheet__foot {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: auto;
+  padding-top: 2rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s var(--ease-out), transform .7s var(--ease-out);
+}
+.dc-sheet.is-open .dc-sheet__foot,
+html:not(.dc-menu-ready) .dc-sheet:target .dc-sheet__foot { opacity: 1; transform: none; transition-delay: 380ms; }
+.dc-sheet__contact { display: grid; gap: .35rem; margin: 0; color: rgba(255, 255, 255, .7); font-size: var(--fs-small); }
+.dc-sheet__contact a { color: #fff; text-decoration: none; }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .dc-sheet { background: #0B1118; }
+}
+html.dc-menu-lock { overflow: hidden; }
+
+/* Menu sem JavaScript: até o menu.js assumir (classe dc-menu-ready), o botão dá
+   lugar a um link igual a ele, que abre o mesmo painel por :target. Assim o menu
+   funciona com o script bloqueado, com erro ou ainda carregando numa rede lenta. */
+.dc-sheet__close {
+  position: absolute;
+  top: calc(var(--header-h-compact) + var(--header-gap) + 14px);
+  right: var(--gutter);
+  padding: .8rem 0;
+  color: #fff;
+  font: var(--fw-medium) var(--fs-small)/1 var(--font-sans);
+  text-underline-offset: 4px;
+}
+html.dc-menu-ready .dc-sheet__close,
+html.dc-menu-ready .dc-header__toggle--link,
+html:not(.dc-menu-ready) .dc-header__toggle:not(.dc-header__toggle--link) { display: none; }
+
+/* Responsivo */
+@media (max-width: 1040px) {
+  .dc-nav { display: none; }
+  .dc-header__toggle { display: inline-grid; }
+  .dc-header__cta { margin-left: auto; }
+  .dc-header__cta ~ .dc-header__toggle { margin-left: 0; }
+}
+@media (min-width: 1041px) {
+  .dc-sheet { display: none; }
+}
+@media (max-width: 620px) {
+  :root { --header-h: 68px; --header-h-compact: 58px; --header-gap: 10px; }
+  .dc-header__bar { width: calc(100% - 20px); padding: 0 12px 0 14px; }
+  .dc-header.is-compact .dc-header__bar,
+  .dc-header.is-menu-open .dc-header__bar,
+  html:not(.js) .dc-header .dc-header__bar { padding: 0 8px 0 16px; }
+  .dc-header__logo { height: 44px; }
+  .dc-header.is-compact .dc-header__logo,
+  .dc-header.is-menu-open .dc-header__logo,
+  html:not(.js) .dc-header .dc-header__logo { height: 38px; }
+  .dc-header__cta { display: none; }
+  .dc-header__cta ~ .dc-header__toggle { margin-left: auto; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dc-header__bar::before { background: rgba(22, 29, 52, .97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dc-sheet { background: #0B1118; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print {
+  .dc-header, .dc-sheet { display: none; }
+}
+/* Alto contraste do Windows: o indicador de fundo some, então o item atual é sublinhado */
+@media (forced-colors: active) {
+  .dc-nav__list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+}

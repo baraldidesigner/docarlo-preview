@@ -1,0 +1,564 @@
+/* =========================================================
+   Docarlo Engenharia · Soluções conectadas (Fase 3 do redesign)
+   Diagrama: sua indústria → Docarlo → oito especialidades.
+   - Sem JavaScript (ou se o script falhar), a seção mostra o estado conectado.
+   - Com o script carregado (.is-ready), começa "separado" e o botão conecta tudo.
+   - As linhas (SVG) são desenhadas pelo solucoes.js a partir do layout.
+   ========================================================= */
+
+.dc-sol {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--section-y) 0;
+  background: var(--dc-mist);
+  color: var(--color-text);
+}
+/* Grade técnica discreta, mais visível no canto superior */
+.dc-sol::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--blueprint-grid-light);
+  background-size: var(--blueprint-size);
+  -webkit-mask-image: radial-gradient(70% 65% at 88% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(70% 65% at 88% 0%, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* ---------- Cabeçalho ---------- */
+.dc-sol__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4.2vw, 60px);
+}
+.dc-sol__head > :first-child { container-type: inline-size; }
+.dc-sol__title {
+  font-size: min(var(--fs-h1), 9.6cqi);
+  text-wrap: balance;
+  line-height: 1.04;
+  letter-spacing: var(--ls-display);
+}
+.dc-sol__title span { display: block; color: var(--dc-blue); }
+.dc-sol__lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.dc-sol__note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 18px 0 0;
+  max-width: 46ch;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.dc-sol__note .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--dc-blue); }
+
+/* ---------- Painel escuro ---------- */
+.dc-sol__panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip; /* o conteúdo escondido não pode ser rolado por dentro (leitor de tela, foco) */
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: var(--radius-xl);
+  color: var(--color-dark-text);
+  background-image: var(--blueprint-grid-dark), var(--gradient-night);
+  background-size: var(--blueprint-size), var(--blueprint-size), auto, auto, auto;
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+/* ---------- Diagrama ---------- */
+.dc-sol__diagram {
+  --sol-vertical: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 190px) minmax(150px, 1fr) minmax(230px, 290px);
+  align-items: center;
+}
+.dc-sol__wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform; /* camada própria: animar as linhas não redesenha o painel inteiro */
+}
+.dc-sol__source,
+.dc-sol__hub,
+.dc-sol__specs { position: relative; z-index: 1; }
+
+/* Origem: sua indústria */
+.dc-sol__source {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 18px 18px 20px;
+  border: 1px solid rgba(136, 185, 255, .45);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .05);
+  box-shadow: var(--glass-highlight-dark);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color .5s var(--ease-out) .2s;
+}
+.dc-sol__source-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(136, 185, 255, .12);
+  color: var(--dc-blue-300);
+}
+.dc-sol__source-icon .icon { width: 24px; height: 24px; }
+.dc-sol__source-text { margin: 0; }
+.dc-sol__kicker {
+  display: block;
+  margin-bottom: 5px;
+  font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .58);
+}
+.dc-sol__source strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  color: #fff;
+}
+
+/* Centro: símbolo da Docarlo */
+.dc-sol__hub {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+}
+.dc-sol__hub::before { /* brilho difuso */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 380px;
+  height: 380px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(23, 107, 224, .3), rgba(23, 107, 224, 0));
+  pointer-events: none;
+  transition: opacity .9s var(--ease-out) .2s;
+}
+.dc-sol__hub-slot {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(255, 255, 255, .24);
+  border-radius: 50%;
+}
+.dc-sol__hub-core {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #2A7BEE 0%, #176BE0 46%, #174A95 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(188, 217, 255, .5),
+    0 0 0 10px rgba(23, 107, 224, .14),
+    0 22px 48px -14px rgba(23, 107, 224, .75);
+  transition: opacity .5s var(--ease-out) .15s, transform .8s var(--ease-out) .15s;
+}
+.dc-sol__hub-core img { display: block; width: 35px; height: 44px; }
+.dc-sol__hub::after { /* onda única ao conectar */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(136, 185, 255, .7);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.dc-sol__hub-label {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--dc-blue-200);
+  transition: opacity .5s var(--ease-out) .55s;
+}
+
+/* Especialidades */
+.dc-sol__specs { display: grid; gap: 16px; justify-items: start; }
+.dc-sol__group-label {
+  margin: 0 0 8px;
+  font: var(--fw-medium) var(--fs-label)/1 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .52);
+}
+.dc-sol__list {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-sol__spec {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 15px 0 14px;
+  border: 1px solid rgba(136, 185, 255, .42);
+  border-radius: var(--radius-pill);
+  background: rgba(23, 107, 224, .16);
+  color: #fff;
+  font-size: .90625rem;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-tight);
+  white-space: nowrap;
+  transition: border-color .5s var(--ease-out), background-color .5s var(--ease-out), color .5s var(--ease-out);
+  transition-delay: calc(.95s + var(--i, 0) * 70ms);
+}
+.dc-sol__spec .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--dc-blue-300);
+  transition: color .5s var(--ease-out);
+  transition-delay: inherit;
+}
+.dc-sol__spec small { font-size: .8125rem; font-weight: var(--fw-regular); color: rgba(255, 255, 255, .62); }
+.dc-sol__spec::before { /* ponto de chegada da linha */
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--dc-blue-300);
+  box-shadow: 0 0 0 3px rgba(136, 185, 255, .18);
+  transition: background-color .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  transition-delay: inherit;
+}
+
+/* ---------- Linhas (SVG gerado pelo script) ---------- */
+.dc-sol__wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dc-sol__wire--loose {
+  stroke: rgba(255, 255, 255, .28);
+  stroke-width: 1.3;
+  stroke-dasharray: .5 6;
+  opacity: 0;
+  transition: opacity .45s var(--ease-out);
+}
+.dc-sol__wire--trunk,
+.dc-sol__wire--link {
+  stroke: var(--dc-blue-400);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: 0;
+}
+.dc-sol__wire--trunk { stroke-width: 2.2; transition: stroke-dashoffset .5s var(--ease-out) .2s; }
+.dc-sol__wire--link { transition: stroke-dashoffset .65s var(--ease-out) calc(.55s + var(--i, 0) * 70ms); }
+.dc-sol__pulse {
+  --peak: 1;
+  fill: none;
+  stroke: var(--dc-blue-100);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 16px var(--len);
+  stroke-dashoffset: 16px;
+  opacity: 0;
+}
+.dc-sol__pulse--halo { --peak: .3; stroke: var(--dc-blue-400); stroke-width: 6; }
+
+/* ---------- Barra de status: botão / estado final ---------- */
+.dc-sol__status {
+  --sol-pad: clamp(24px, 3vw, 36px);
+  position: relative;
+  display: grid;
+  margin-top: clamp(28px, 3.6vw, 48px);
+  padding-top: var(--sol-pad);
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+.dc-sol__before,
+.dc-sol__after { grid-area: 1 / 1; }
+.dc-sol__before {
+  display: none; /* sem JavaScript o botão não funcionaria */
+  align-self: start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.dc-sol__caption {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.05rem + .7vw, 1.625rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--ls-heading);
+  color: #fff;
+}
+.dc-sol__hint { margin: 6px 0 0; max-width: 50ch; font-size: var(--fs-small); line-height: 1.5; color: rgba(255, 255, 255, .68); }
+.dc-sol__btn { position: relative; isolation: isolate; overflow: hidden; }
+.dc-sol__btn .icon { width: 19px; height: 19px; }
+.dc-sol__progress {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .3));
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.dc-sol__after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "final actions" "benefits benefits";
+  gap: 24px 40px;
+  align-items: center;
+}
+.dc-sol__final {
+  grid-area: final;
+  margin: 0;
+  font-size: clamp(1.375rem, 1.05rem + 1.1vw, 2rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1.15;
+  letter-spacing: var(--ls-heading);
+  color: #fff;
+}
+.dc-sol__final:focus { outline: none; } /* foco só programático (tabindex=-1) */
+.dc-sol__actions { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dc-sol__benefits {
+  grid-area: benefits;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-sol__benefits li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .04);
+  box-shadow: var(--glass-highlight-dark);
+}
+.dc-sol__benefits .icon { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--dc-blue-300); }
+.dc-sol__benefits strong { display: block; font-size: .96875rem; font-weight: var(--fw-semibold); color: #fff; }
+.dc-sol__benefits span { display: block; margin-top: 4px; font-size: .875rem; line-height: 1.45; color: rgba(255, 255, 255, .66); }
+.dc-sol__reset {
+  display: none; /* "Ver de novo" só funciona com JavaScript */
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  font-size: .875rem;
+  color: rgba(255, 255, 255, .7);
+  cursor: pointer;
+  transition: color var(--dur-ui, .2s) var(--ease-out);
+}
+.dc-sol__reset .icon { width: 16px; height: 16px; }
+.dc-sol__reset:hover { color: #fff; }
+.dc-sol__reset:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 2px; }
+
+/* =========================================================
+   Estados (só depois que o solucoes.js carrega: classe .is-ready)
+   separado → conectando (barra de progresso) → conectado
+   ========================================================= */
+.dc-sol__panel.is-init *,
+.dc-sol__panel.is-init *::before,
+.dc-sol__panel.is-init *::after { transition: none !important; animation: none !important; }
+.dc-sol__panel.is-ready .dc-sol__before { display: flex; }
+.dc-sol__panel.is-ready .dc-sol__reset { display: inline-flex; }
+.dc-sol__panel.is-ready .dc-sol__before,
+.dc-sol__panel.is-ready .dc-sol__after { transition: opacity .4s var(--ease-out), transform .4s var(--ease-out), visibility 0s; }
+
+/* Antes de conectar */
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__source { border-color: rgba(255, 255, 255, .12); transition-delay: 0s; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__hub::before { opacity: .2; transition-delay: 0s; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__hub-core { opacity: 0; transform: scale(.55); transition-duration: .3s; transition-delay: 0s; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__hub-label { opacity: 0; transition: opacity .2s; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__spec {
+  border-color: rgba(255, 255, 255, .13);
+  background: rgba(255, 255, 255, .035);
+  color: rgba(255, 255, 255, .74);
+  transition-duration: .3s;
+  transition-delay: 0s;
+}
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__spec .icon { color: rgba(255, 255, 255, .5); }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__spec::before { background: var(--dc-deep); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38); }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__wire--loose { opacity: 1; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) :is(.dc-sol__wire--trunk, .dc-sol__wire--link) { stroke-dashoffset: var(--len); transition: none; }
+.dc-sol__panel.is-ready:not([data-state="conectado"]) .dc-sol__after {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .25s, transform .25s, visibility 0s linear .25s;
+}
+
+/* Separado: o estado final sai do fluxo, então a barra fica compacta.
+   Ao clicar, ela se expande (animação no solucoes.js) para receber o resultado. */
+.dc-sol__panel.is-ready[data-state="separado"] .dc-sol__after { position: absolute; top: var(--sol-pad); left: 0; right: 0; }
+.dc-sol__panel.is-ready[data-state="separado"] .dc-sol__before {
+  transition: opacity .4s var(--ease-out) .2s, transform .4s var(--ease-out) .2s, visibility 0s;
+}
+
+/* Conectando: progresso no botão e linhas pontilhadas em movimento */
+.dc-sol__panel.is-ready[data-state="conectando"] .dc-sol__progress { transform: scaleX(1); transition: transform .9s linear; }
+.dc-sol__panel.is-ready[data-state="conectando"] .dc-sol__wire--loose { stroke: rgba(136, 185, 255, .6); }
+
+/* Conectado */
+.dc-sol__panel.is-ready[data-state="conectado"] .dc-sol__wire--loose { transition-delay: .1s; }
+.dc-sol__panel.is-ready[data-state="conectado"] .dc-sol__before {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity .3s, transform .3s, visibility 0s linear .3s;
+}
+.dc-sol__panel.is-ready[data-state="conectado"] .dc-sol__after {
+  transition: opacity .6s var(--ease-out) 1.35s, transform .6s var(--ease-out) 1.35s, visibility 0s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dc-sol__panel.is-ready[data-state="conectando"] .dc-sol__wire--loose { animation: dc-sol-march .7s linear infinite; }
+  .dc-sol__panel.is-ready[data-state="conectado"] .dc-sol__hub::after { animation: dc-sol-ripple 1.2s var(--ease-out) .35s both; }
+  .dc-sol__panel.is-ready[data-state="conectado"] .dc-sol__benefits li {
+    animation: dc-sol-rise .6s var(--ease-out) both;
+    animation-delay: calc(1.5s + var(--b, 0) * 110ms);
+  }
+  /* Pulsos de luz percorrendo as conexões (pausados fora da tela) */
+  .dc-sol__panel.is-ready[data-state="conectado"].is-visible .dc-sol__pulse.is-in { animation: dc-sol-pulse-in 4.2s linear 1.8s infinite; }
+  .dc-sol__panel.is-ready[data-state="conectado"].is-visible .dc-sol__pulse.is-out {
+    animation: dc-sol-pulse-out 4.2s linear infinite;
+    animation-delay: calc(1.8s + var(--d, 0s));
+  }
+  .dc-sol__panel.is-ready[data-state="conectado"].is-visible .dc-sol__pulse.is-spine { animation: dc-sol-pulse-spine 4.2s linear 1.8s infinite; }
+  .dc-sol__panel.is-ready[data-state="conectado"].is-visible .dc-sol__pulse.is-branch {
+    animation: dc-sol-pulse-branch 4.2s linear infinite;
+    animation-delay: calc(1.8s + var(--d, 0s));
+  }
+}
+@keyframes dc-sol-march { to { stroke-dashoffset: -6.5; } }
+@keyframes dc-sol-ripple {
+  0% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes dc-sol-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dc-sol-pulse-in {
+  0% { stroke-dashoffset: 16px; opacity: var(--peak); }
+  22% { stroke-dashoffset: calc(var(--len) * -1); opacity: var(--peak); }
+  22.1%, 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
+}
+@keyframes dc-sol-pulse-out {
+  0%, 20% { stroke-dashoffset: 16px; opacity: 0; }
+  20.1% { stroke-dashoffset: 16px; opacity: var(--peak); }
+  56% { stroke-dashoffset: calc(var(--len) * -1); opacity: var(--peak); }
+  56.1%, 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
+}
+
+@keyframes dc-sol-pulse-spine {
+  0% { stroke-dashoffset: 16px; opacity: var(--peak); }
+  40% { stroke-dashoffset: calc(var(--len) * -1); opacity: var(--peak); }
+  40.1%, 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
+}
+@keyframes dc-sol-pulse-branch {
+  0% { stroke-dashoffset: 16px; opacity: var(--peak); }
+  9% { stroke-dashoffset: calc(var(--len) * -1); opacity: var(--peak); }
+  9.1%, 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
+}
+
+/* Movimento reduzido: tudo muda na hora, sem pulsos */
+@media (prefers-reduced-motion: reduce) {
+  .dc-sol__panel *,
+  .dc-sol__panel *::before,
+  .dc-sol__panel *::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1040px) {
+  .dc-sol__after { grid-template-columns: 1fr; grid-template-areas: "final" "benefits" "actions"; }
+}
+
+/* Diagrama vertical (tablet em pé e celular) */
+@media (max-width: 860px) {
+  .dc-sol__head { grid-template-columns: 1fr; align-items: start; }
+  .dc-sol__diagram { --sol-vertical: 1; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+  .dc-sol__source {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-self: start;
+    width: 100%;
+    max-width: 340px;
+    padding: 14px 16px;
+  }
+  .dc-sol__hub { justify-self: start; width: 64px; height: 64px; }
+  .dc-sol__hub::before { width: 240px; height: 240px; }
+  .dc-sol__hub-core { box-shadow: inset 0 0 0 1px rgba(188, 217, 255, .5), 0 0 0 7px rgba(23, 107, 224, .14), 0 16px 34px -12px rgba(23, 107, 224, .75); }
+  .dc-sol__hub-core img { width: 25px; height: 31px; }
+  .dc-sol__hub-label { top: 50%; left: calc(100% + 16px); translate: 0 -50%; }
+  .dc-sol__specs { padding-left: 64px; }
+}
+@media (max-width: 560px) {
+  .dc-sol__panel { padding: 22px 18px 24px; border-radius: var(--radius-lg); }
+  .dc-sol__specs { padding-left: 58px; }
+  .dc-sol__spec { white-space: normal; min-height: 38px; padding-block: 7px; font-size: .875rem; }
+  .dc-sol__benefits { grid-template-columns: 1fr; }
+  .dc-sol__before { align-items: stretch; }
+  .dc-sol__before .dc-sol__btn,
+  .dc-sol__actions .btn { width: 100%; justify-content: center; }
+  .dc-sol__actions { flex-direction: column; align-items: stretch; }
+}
+/* Celulares estreitos: cada especialidade continua em uma linha (a partir de 360 px) */
+@media (max-width: 380px) {
+  .dc-sol__specs { padding-left: 52px; }
+  .dc-sol__spec { gap: 7px; padding-inline: 11px; }
+  .dc-sol__spec small { font-size: .75rem; }
+}
+@media (min-width: 561px) and (max-width: 1040px) {
+  .dc-sol__benefits { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+}
+/* Tablet em pé: diagrama vertical centralizado no painel */
+@media (min-width: 561px) and (max-width: 860px) {
+  .dc-sol__diagram { max-width: 400px; margin-inline: auto; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dc-sol__source { -webkit-backdrop-filter: none; backdrop-filter: none; background: #18233A; }
+}
+@media print {
+  .dc-sol__panel { box-shadow: none; }
+  .dc-sol__wires, .dc-sol__before, .dc-sol__reset { display: none !important; }
+}

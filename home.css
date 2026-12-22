@@ -9,225 +9,94 @@
 
 /* ---------- 1. Paleta: azul aço da marca + neutros quentes ---------- */
 body {
-  --ink: #221f1a;
-  --muted: #585349;
-  --line: #ddd8cb;
-  --hot: #457b9d; /* azul oficial extraído do site (logo azul) */
-  font-family: "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --ink: #142032;
+  --muted: #46546d;
+  --line: #d2d9e4;
+  --hot: #176be0; /* azul oficial extraído do site (logo azul) */
+  font-family: var(--font-sans);
 }
-.primary { color: #fff; }
-.primary:hover, .top-cta:hover { background: #3a6a87; color: #fff; }
-
-/* ---------- 2. Header: vidro lapidado ---------- */
-.site-head {
-  background: rgba(247, 246, 242, .8);
-  border-bottom: 1px solid rgba(34, 31, 26, .09);
-}
-@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
-  .site-head {
-    background: rgba(247, 246, 242, .72);
-    -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    backdrop-filter: blur(14px) saturate(1.1);
-  }
-}
-
-/* ---------- 3. Abertura: canto de instrumento, foto no sistema de cor ---------- */
-.opening-frame {
-  border-radius: 10px;
-  background: #26221c; /* fallback quente p/ foto ainda não carregada */
-}
-/* A foto entra na paleta: leve dessaturação + aquecimento.
-   Menos "verde de oficina", mais grafite quente. */
-.opening-image {
-  -webkit-filter: saturate(.84) contrast(1.03) sepia(.12);
-  filter: saturate(.84) contrast(1.03) sepia(.12);
-}
-/* Scrim lateral: ancora a leitura à esquerda sem caixa pesada.
-   Fica entre a foto (z:-1) e o conteúdo (z:1). */
-.opening-frame::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(0deg, rgba(12, 10, 8, .38), transparent 32%),
-    linear-gradient(101deg,
-      rgba(16, 14, 11, .64) 0%,
-      rgba(16, 14, 11, .34) 36%,
-      rgba(16, 14, 11, 0) 64%);
-}
-.opening-layout { position: relative; z-index: 1; }
-
-/* ---------- 4. Painel: vidro fosco neutro + filete dourado só no contorno ---------- */
-.opening-panel {
-  position: relative;
-  background: rgba(26, 22, 18, .5);
-  border: 0;
-  border-radius: 0;
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
-}
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .opening-panel {
-    background: linear-gradient(152deg, rgba(32, 27, 22, .5), rgba(18, 15, 12, .4));
-    -webkit-backdrop-filter: blur(20px) saturate(1.15);
-    backdrop-filter: blur(20px) saturate(1.15);
-  }
-}
-/* Filete dourado: anel vazado (evenodd), não tinge o vidro */
-.opening-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: rgba(228, 196, 140, .75);
-  clip-path: polygon(evenodd,
-    0 0, calc(100% - 26px) 0, 100% 26px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%,
-    1px 1px, calc(100% - 27px) 1px, calc(100% - 1px) 27px, calc(100% - 1px) calc(100% - 27px), calc(100% - 27px) calc(100% - 1px), 1px calc(100% - 1px)
-  );
-}
-.opening h1 { color: #faf7f1; }
-.opening-intro { color: #f2eee4; }
-.opening-location { color: #ede4d8; }
-.opening-projects { text-decoration-color: #457b9d; }
-
-/* ---------- 5. Trocador de cena: linguagem de paquímetro ---------- */
-.scene-switch {
-  gap: 0;
-  border-left: 1px solid rgba(34, 31, 26, .12);
-}
-.scene-choice {
-  position: relative;
-  border-left: 1px solid rgba(34, 31, 26, .12);
-  border-radius: 0;
-  color: #6b6255;
-}
-.scene-choice:first-child { border-left: 0; }
-.scene-choice:hover { background: rgba(34, 31, 26, .06); color: #221f1a; }
-.scene-choice[aria-pressed=true] {
-  background: transparent;
-  color: #221f1a;
-  font-weight: 600;
-}
-/* o "tick" laranja marca a medida ativa, como cursor de régua */
-.scene-choice[aria-pressed=true]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 9px;
-  right: 9px;
-  height: 2px;
-  background: var(--hot);
-}
-.scene-name { color: #6b6255; letter-spacing: .04em; }
-
-/* ---------- 5b. Carrossel: fade com blur + barra de progresso ---------- */
-.opening-image {
-  transition: opacity .38s ease, -webkit-filter .38s ease, filter .38s ease;
-}
-/* sai desfocando, entra revelando (classe aplicada no JS durante a troca) */
-.opening-image.is-swapping {
-  opacity: 0;
-  -webkit-filter: blur(14px) saturate(.84) contrast(1.03) sepia(.12);
-  filter: blur(14px) saturate(.84) contrast(1.03) sepia(.12);
-}
-/* a linha que preenche enquanto a cena atual está no ar */
-.scene-fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--hot);
-  transform: scaleX(0);
-  transform-origin: left center;
-  pointer-events: none;
-}
-.scene-choice.is-running .scene-fill {
-  transform: scaleX(1);
-  transition: transform 6000ms linear;
-}
-@media (prefers-reduced-motion: reduce) {
-  .opening-image { transition: none; }
-  .scene-fill { display: none; }
-}
-
-/* ---------- 6. Faixa técnica: barra de dados, não rodapé solto ---------- */
-.norm-strip { border-top: 1px solid var(--line); }
-.norm-inner { min-height: 98px; }
-.norm-caption .eyebrow { color: #6b6255; }
-.norm-inner > a { border-color: #d8d2c4; }
-.norm-inner > a > .icon { color: #457b9d; }
-.norm-inner b { color: #221f1a; letter-spacing: .02em; }
-.norm-inner small { color: #6b6255; }
-.norm-inner a:hover small { color: #221f1a; }
-
-/* ícones das demais seções acompanhando o azul da marca */
-.service-top .icon { color: #3e6d8a; }
-.tech-grid .icon { color: #8fb6cf; }
 
 /* ---------- 7. Rodapé: fundo quente + logo branca ---------- */
-footer { background: #1d1913; }
-.footrow .logo img { width: 180px; height: auto; display: block; }
-
-/* ---------- 7b. Logo oficial completo no header ---------- */
-.brand-full { height: 56px; width: auto; display: block; }
-@media (max-width: 1050px) { .brand-full { height: 48px; } }
-@media (max-width: 620px) { .brand-full { height: 38px; } }
-
-/* ---------- 8. Acessibilidade: quem pede menos transparência ---------- */
-@media (prefers-reduced-transparency: reduce) {
-  .opening-panel { background: #26221c; }
-  .opening-image { -webkit-filter: none; filter: none; }
-}
+footer { background: #111a28; }
 
 /* ---------- 9. Clientes: faixa compacta em loop linear ---------- */
 .docarlo-clientes {
-  --docarlo-clientes-espaco: 32px;
-  padding: 20px 0;
+  --docarlo-clientes-espaco: 40px;
+  padding: clamp(32px, 3.8vw, 48px) 0;
   background: #fff;
-  border-top: 1px solid #eceae4;
-  color: #26221c;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text-strong);
 }
 .docarlo-clientes__topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 28px;
-  margin-bottom: 16px;
+  min-height: 36px;
+  margin-bottom: clamp(16px, 2vw, 24px);
 }
 .docarlo-clientes__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -.015em;
+  color: var(--color-text-muted);
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   text-align: left;
 }
-.docarlo-clientes__pausa {
-  flex: none;
-  min-height: 28px;
-  padding: 3px 10px;
-  border: 1px solid rgba(69, 123, 157, .28);
-  border-radius: 999px;
-  background: transparent;
-  color: #457b9d;
-  font: 500 12px/1 "Instrument Sans", "Segoe UI", Arial, sans-serif;
-  cursor: pointer;
+.docarlo-clientes__titulo::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
 }
-.docarlo-clientes__pausa:hover { background: rgba(69, 123, 157, .07); }
+/* Botão pausar/continuar: ícone + texto */
+.docarlo-clientes__pausa {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--color-text-strong);
+  font: var(--fw-medium) var(--fs-caption)/1 var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+.docarlo-clientes__pausa[hidden] { display: none; }
+@media (hover: hover) { .docarlo-clientes__pausa:hover { border-color: var(--dc-blue-200); background: var(--dc-blue-50); } }
+.docarlo-clientes__icone {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.docarlo-clientes__icone--play { display: none; fill: currentColor; stroke-width: 1.4; }
+.docarlo-clientes--pausado .docarlo-clientes__icone--pausa { display: none; }
+.docarlo-clientes--pausado .docarlo-clientes__icone--play { display: block; }
 .docarlo-clientes__pausa:focus-visible,
 .docarlo-clientes__viewport:focus-visible {
-  outline: 2px solid #457b9d;
+  outline: 2px solid var(--dc-blue);
   outline-offset: 3px;
 }
+/* Faixa: as bordas esmaecem suavemente */
 .docarlo-clientes__viewport {
   overflow-x: auto;
-  height: 64px;
+  height: 76px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
 }
 .docarlo-clientes__viewport::-webkit-scrollbar { display: none; }
 .docarlo-clientes__trilha {
@@ -251,6 +120,7 @@ footer { background: #1d1913; }
   width: 168px;
   height: 100%;
 }
+/* Logotipos originais em tom neutro; a cor volta ao passar o mouse */
 .docarlo-clientes__item img {
   display: block;
   width: auto;
@@ -259,9 +129,13 @@ footer { background: #1d1913; }
   max-height: 38px;
   object-fit: contain;
   filter: grayscale(1);
+  opacity: .78;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
+  transition: filter .45s var(--ease-out), opacity .45s var(--ease-out);
 }
+.docarlo-clientes__item:hover img { filter: none; opacity: 1; }
 .docarlo-clientes--animado .docarlo-clientes__viewport { overflow: hidden; }
 .docarlo-clientes--animado .docarlo-clientes__trilha {
   animation: docarlo-clientes-deslizar var(--docarlo-clientes-duracao, 140s) linear infinite;
@@ -273,16 +147,10 @@ footer { background: #1d1913; }
   to { transform: translate3d(calc(-1 * var(--docarlo-clientes-deslocamento, 0px)), 0, 0); }
 }
 @media (max-width: 620px) {
-  .docarlo-clientes {
-    --docarlo-clientes-espaco: 28px;
-    padding: 14px 0;
-  }
-  .docarlo-clientes__topo { min-height: 24px; }
-  .docarlo-clientes__titulo { font-size: 16px; }
-  .docarlo-clientes__pausa { min-height: 24px; padding: 2px 9px; font-size: 11px; }
-  .docarlo-clientes__viewport { height: 52px; }
+  .docarlo-clientes { --docarlo-clientes-espaco: 28px; }
+  .docarlo-clientes__viewport { height: 60px; }
   .docarlo-clientes__item { flex-basis: 132px; width: 132px; }
-  .docarlo-clientes__item img { max-height: 36px; }
+  .docarlo-clientes__item img { max-height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .docarlo-clientes__trilha {
@@ -290,4 +158,5 @@ footer { background: #1d1913; }
     transform: none !important;
   }
   .docarlo-clientes__sequencia--copia { display: none; }
+  .docarlo-clientes__item img { transition: none; }
 }

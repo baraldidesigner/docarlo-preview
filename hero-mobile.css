@@ -22,7 +22,7 @@
     min-height: 0;
     padding: 6px 8px 6px 12px;
     border-radius: 3px;
-    background: rgba(21, 18, 15, .82);
+    background: rgba(12,19,28,0.82);
     color: #fff;
     --notch-radius: 0;
   }
@@ -38,7 +38,7 @@
   .opening-cutout .scene-choice,
   .opening-cutout .scene-choice[aria-pressed="true"] { color: #fff; }
   .opening-cutout .scene-choice[aria-pressed="false"] { color: rgba(255, 255, 255, .6); }
-  .opening-cutout .scene-fill { background: #8fb4d6; }
+  .opening-cutout .scene-fill { background: #88b9ff; }
 
   .opening-layout {
     padding: 272px 12px 14px;
@@ -51,8 +51,8 @@
     padding: 30px 24px 30px;
     border: 0;
     border-radius: 16px;
-    background: #f1eee6;
-    box-shadow: 0 14px 30px -18px rgba(12, 10, 8, .5);
+    background: #ebeef4;
+    box-shadow: 0 14px 30px -18px rgba(6,11,19,0.5);
     clip-path: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -64,7 +64,7 @@
     position: absolute;
     width: 22px;
     height: 22px;
-    border-color: #15120f;
+    border-color: #0c131c;
     border-style: solid;
     border-width: 0;
     pointer-events: none;
@@ -89,18 +89,18 @@
   }
 
   .opening-location { display: none; }
-  .opening h1 { color: #15120f; font-size: clamp(2.2rem, 9.4vw, 2.7rem); margin: 0; }
-  .opening-intro { color: #4a463f; font-size: .98rem; line-height: 1.5; margin-top: 16px; }
+  .opening h1 { color: #0c131c; font-size: clamp(2.2rem, 9.4vw, 2.7rem); margin: 0; }
+  .opening-intro { color: #394760; font-size: .98rem; line-height: 1.5; margin-top: 16px; }
 
   .hero-phone {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 20px;
-    color: #15120f;
+    color: #0c131c;
     font: 700 1.2rem/1.2 var(--sans);
   }
-  .hero-phone .icon { width: 1.2rem; height: 1.2rem; color: #457b9d; }
+  .hero-phone .icon { width: 1.2rem; height: 1.2rem; color: #176be0; }
 
   .opening-actions { display: block; margin-top: 22px; }
   .opening-actions .btn.primary {
@@ -108,10 +108,10 @@
     width: 100%;
     justify-content: center;
     min-height: 52px;
-    background: #15120f;
+    background: #0c131c;
     color: #fff;
     font-size: 1rem;
   }
-  .opening-actions .btn.primary:hover { background: #2b2622; }
+  .opening-actions .btn.primary:hover { background: #1a273e; }
   .opening-projects { display: none; }
 }

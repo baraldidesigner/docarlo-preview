@@ -64,19 +64,31 @@
         function easeInOut(v) { return v < .5 ? 2*v*v : 1 - Math.pow(-2*v + 2, 2) / 2; }
         function fmt(v) { return v.toFixed(1).replace(".", ","); }
 
+        /* Só escreve no desenho quando o valor muda (arredondado em 0,01).
+           Na pausa do nome sólido, 2/3 do ciclo, nada é reescrito, e o
+           navegador não refaz estilo nem layout a cada quadro. */
+        function r2(v) { return Math.round(v * 100) / 100; }
+        function attr(el, name, value) {
+          var v = String(typeof value === "number" ? r2(value) : value);
+          var cache = el.__bp || (el.__bp = {});
+          if (cache[name] === v) return;
+          cache[name] = v;
+          el.setAttribute(name, v);
+        }
+        function dashOffset(i, value) {
+          var v = r2(value), path = strokePaths[i];
+          if (path.__dash === v) return;
+          path.__dash = v;
+          path.style.strokeDashoffset = v;
+        }
+
         function render() {
           var phase, i, p, local;
 
           if (t < TRACE) {
             phase = "Traçando";
-            /* letras */
-            for (i = 0; i < strokePaths.length; i++) {
-              var dur = (eff[i] / totalLen) * TRACE;
-              p = clamp01((t - starts[i]) / dur);
-              strokePaths[i].style.strokeDashoffset = eff[i] * dashScale * (1 - p);
-            }
-            strokeGroup.setAttribute("opacity", 1);
-            /* ponta da caneta */
+            /* ponta da caneta: lida antes de qualquer escrita, para o
+               navegador não recalcular o estilo no meio do quadro */
             var drawn = (t / TRACE) * totalLen, li = 0;
             while (li < eff.length - 1 &&
                    drawn > (starts[li] / TRACE) * totalLen + eff[li]) li++;
@@ -85,53 +97,59 @@
               Math.max(0, Math.min(lengths[li], local)));
             var px = txs[li] + pt.x * sxs[li];
             var py = tys[li] + pt.y * sys[li];
-            pen.setAttribute("cx", px); pen.setAttribute("cy", py);
-            penHalo.setAttribute("cx", px); penHalo.setAttribute("cy", py);
-            pen.setAttribute("opacity", 0.95);
-            penHalo.setAttribute("opacity", 0.18);
+            /* letras */
+            for (i = 0; i < strokePaths.length; i++) {
+              var dur = (eff[i] / totalLen) * TRACE;
+              p = clamp01((t - starts[i]) / dur);
+              dashOffset(i, eff[i] * dashScale * (1 - p));
+            }
+            attr(strokeGroup, "opacity", 1);
+            attr(pen, "cx", px); attr(pen, "cy", py);
+            attr(penHalo, "cx", px); attr(penHalo, "cy", py);
+            attr(pen, "opacity", 0.95);
+            attr(penHalo, "opacity", 0.18);
             /* preenchimento ainda escondido */
-            fillRect.setAttribute("height", 0);
-            frontLine.setAttribute("opacity", 0);
-            wordGroup.setAttribute("opacity", 1);
+            attr(fillRect, "height", 0);
+            attr(frontLine, "opacity", 0);
+            attr(wordGroup, "opacity", 1);
             /* marcações e grade entram de leve */
             var mo = clamp01(t / 900);
-            marks.setAttribute("opacity", marksOn ? mo * 0.85 : 0);
-            gridRect.setAttribute("opacity", marksOn ? mo * 0.07 : 0);
+            attr(marks, "opacity", marksOn ? mo * 0.85 : 0);
+            attr(gridRect, "opacity", marksOn ? mo * 0.07 : 0);
 
           } else if (t < TRACE + FILL) {
             phase = "Preenchendo";
             p = easeInOut((t - TRACE) / FILL);
-            for (i = 0; i < strokePaths.length; i++)
-              strokePaths[i].style.strokeDashoffset = 0;
-            strokeGroup.setAttribute("opacity", 1);
-            pen.setAttribute("opacity", 0);
-            penHalo.setAttribute("opacity", 0);
+            for (i = 0; i < strokePaths.length; i++) dashOffset(i, 0);
+            attr(strokeGroup, "opacity", 1);
+            attr(pen, "opacity", 0);
+            attr(penHalo, "opacity", 0);
             var h = p * 218;
-            fillRect.setAttribute("height", h);
-            frontLine.setAttribute("y1", 4 + h);
-            frontLine.setAttribute("y2", 4 + h);
-            frontLine.setAttribute("opacity", p > 0 && p < 1 ? 0.45 : 0);
-            wordGroup.setAttribute("opacity", 1);
-            marks.setAttribute("opacity", marksOn ? 0.85 : 0);
-            gridRect.setAttribute("opacity", marksOn ? 0.07 * (1 - p) : 0);
+            attr(fillRect, "height", h);
+            attr(frontLine, "y1", 4 + h);
+            attr(frontLine, "y2", 4 + h);
+            attr(frontLine, "opacity", p > 0 && p < 1 ? 0.45 : 0);
+            attr(wordGroup, "opacity", 1);
+            attr(marks, "opacity", marksOn ? 0.85 : 0);
+            attr(gridRect, "opacity", marksOn ? 0.07 * (1 - p) : 0);
 
           } else if (t < TRACE + FILL + HOLD) {
             phase = "Sólido";
             p = clamp01((t - TRACE - FILL) / 750);
-            fillRect.setAttribute("height", 218);
-            frontLine.setAttribute("opacity", 0);
+            attr(fillRect, "height", 218);
+            attr(frontLine, "opacity", 0);
             /* contorno e marcações saem, fica só o nome sólido */
-            strokeGroup.setAttribute("opacity", 1 - p);
-            marks.setAttribute("opacity", marksOn ? 0.85 * (1 - p) : 0);
-            gridRect.setAttribute("opacity", 0);
-            wordGroup.setAttribute("opacity", 1);
+            attr(strokeGroup, "opacity", 1 - p);
+            attr(marks, "opacity", marksOn ? 0.85 * (1 - p) : 0);
+            attr(gridRect, "opacity", 0);
+            attr(wordGroup, "opacity", 1);
 
           } else {
             phase = "Recomeçando";
             p = clamp01((t - TRACE - FILL - HOLD) / FADE);
-            wordGroup.setAttribute("opacity", 1 - p);
-            marks.setAttribute("opacity", 0);
-            gridRect.setAttribute("opacity", 0);
+            attr(wordGroup, "opacity", 1 - p);
+            attr(marks, "opacity", 0);
+            attr(gridRect, "opacity", 0);
           }
 
           if (phase !== lastPhase) {
@@ -141,17 +159,52 @@
           if (phaseBar) phaseBar.style.width = ((t / TOTAL) * 100).toFixed(1) + "%";
         }
 
+        /* O desenho só é animado quando o rodapé está na tela (ou perto dela):
+           fora dela o ciclo pausa e não consome processamento. */
         var last = null;
+        var onScreen = true;
+        var rafId = null;
+        var sleepTimer = null;
+        var STILL_FROM = TRACE + FILL + 800;   /* contorno já saiu: nada muda */
+        var STILL_TO = TRACE + FILL + HOLD - 100;
         function frame(now) {
+          rafId = null;
           if (last === null) last = now;
-          var dt = now - last;
+          var dt = Math.min(now - last, 100);
           last = now;
           if (playing) {
             t += dt * speed;
             if (t >= TOTAL) t -= TOTAL;
             render();
           }
-          requestAnimationFrame(frame);
+          /* pausado ou fora da tela: nenhum quadro é pedido */
+          if (!onScreen || !playing) return;
+          if (t > STILL_FROM && t < STILL_TO) {
+            /* nome sólido parado: o laço dorme até a saída
+               em vez de pedir 60 quadros por segundo sem mudar nada */
+            sleepTimer = setTimeout(wake, (STILL_TO - t) / speed);
+          } else {
+            rafId = requestAnimationFrame(frame);
+          }
+        }
+        function wake() {
+          sleepTimer = null;
+          if (onScreen && playing) { t = STILL_TO; start(); }
+        }
+        function cancelSleep() {
+          if (sleepTimer !== null) { clearTimeout(sleepTimer); sleepTimer = null; }
+        }
+        function start() {
+          if (rafId === null && sleepTimer === null && onScreen && playing) {
+            last = null; rafId = requestAnimationFrame(frame);
+          }
+        }
+        var footerEl = document.getElementById("rodape-blueprint");
+        if (footerEl && "IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            onScreen = entries[entries.length - 1].isIntersecting;
+            if (onScreen) start();
+          }, { rootMargin: "200px 0px" }).observe(footerEl);
         }
 
         /* ---------- controles ---------- */
@@ -163,15 +216,25 @@
         function setPlaying(v) {
           playing = v;
           if (playLabel) playLabel.textContent = v ? "Pausar" : "Continuar";
-          if (btnPlay) btnPlay.setAttribute("aria-label", v ? "Pausar animação" : "Continuar animação");
+          if (btnPlay) btnPlay.setAttribute("aria-label", v ? "Pausar animação do rodapé" : "Continuar animação do rodapé");
           if (icoPlay) icoPlay.style.display = v ? "none" : "";
           if (icoPause) icoPause.style.display = v ? "" : "none";
+          if (v) start();
         }
-        if (btnPlay) btnPlay.addEventListener("click", function () { setPlaying(!playing); });
+        if (btnPlay) {
+          btnPlay.hidden = false;
+          btnPlay.addEventListener("click", function () {
+            /* continuar com o nome parado: vai direto para a saída,
+               em vez de esperar até 20 s sem nada acontecer na tela */
+            if (!playing && t > STILL_FROM - 1 && t < STILL_TO) { cancelSleep(); t = STILL_TO; }
+            setPlaying(!playing);
+          });
+        }
 
         var btnRestart = document.getElementById("btnRestart");
         if (btnRestart) btnRestart.addEventListener("click", function () {
           t = 0;
+          cancelSleep();
           setPlaying(true);
           render();
         });
@@ -203,13 +266,15 @@
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           t = TRACE + FILL + 800;
           setPlaying(false);
+        } else {
+          setPlaying(true);
         }
 
         measureScale();
         window.addEventListener("resize", function () { measureScale(); render(); });
         updateParams();
         render();
-        requestAnimationFrame(frame);
+        start();
       })();
 
 /* Status de atendimento no rodapé: segunda a sexta, das 8h às 18h (horário de Brasília).

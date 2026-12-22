@@ -1,40 +1,279 @@
-/* Animação 3D da seção Tecnologia aplicada (escopada em #dc-peca-em-processo) */
-#dc-peca-em-processo{container-type:inline-size}
-#dc-peca-em-processo .dc-demo{display:grid;grid-template-columns:minmax(0,0.93fr) minmax(0,1.07fr);gap:24px;align-items:center;background:#232729;color:#f3f4ee;padding:clamp(18px,4cqw,38px);font-family:Inter,Arial,sans-serif}
-#dc-peca-em-processo h2,#dc-peca-em-processo h3,#dc-peca-em-processo p,#dc-peca-em-processo figure{margin:0}
-#dc-peca-em-processo h2{font-size:clamp(25px,4.7cqw,40px);line-height:1.05;font-weight:500;letter-spacing:-.05em;color:#f5f6f2}
-#dc-peca-em-processo h3{font-size:clamp(16px,2.5cqw,20px);line-height:1.15;letter-spacing:-.03em;font-weight:500;color:#edf0ec}
-#dc-peca-em-processo .dc-copy{display:grid;gap:19px}
-#dc-peca-em-processo p{font-size:14px;line-height:1.45;color:#c7cecc}
-#dc-peca-em-processo p.dc-equip{font-size:12px;color:#a6cede;margin:4px 0 6px}
+/* =========================================================
+   Docarlo Engenharia · Tecnologia aplicada (Fase 4 do redesign)
+   Jornada: Peça física → Escaneamento 3D → Modelo digital → Protótipo.
+   A animação (WebGL) fica em tecnologia-3d.js; as etapas ao lado acompanham a animação
+   e levam a ela quando clicadas. Sem JavaScript ou sem WebGL, as etapas viram uma lista.
+   ========================================================= */
 
-/* Destaque do bloco de texto que corresponde à etapa da animação */
-#dc-peca-em-processo [data-dc-step]{padding-left:14px;border-left:2px solid transparent;transition:opacity .45s ease,border-color .45s ease}
-#dc-peca-em-processo .dc-copy.dc-focus [data-dc-step]{opacity:.45}
-#dc-peca-em-processo .dc-copy.dc-focus [data-dc-step].dc-active{opacity:1;border-left-color:#8fd3ea}
+.dc-tec {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--section-y) 0;
+  background: var(--gradient-night);
+  color: var(--color-dark-text);
+}
+.dc-tec::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--blueprint-grid-dark);
+  background-size: var(--blueprint-size);
+  -webkit-mask-image: radial-gradient(70% 60% at 100% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(70% 60% at 100% 0%, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+.dc-tec .ds-eyebrow { color: var(--dc-blue-300); }
+.dc-tec .dc-title { color: #fff; }
+.dc-tec__line { display: block; color: var(--dc-blue-300); }
 
-#dc-peca-em-processo figure{min-width:0;background:radial-gradient(ellipse at 50% 42%,#303a3d 0,#20272a 71%);border:1px solid #424c4e;border-radius:4px;overflow:hidden}
-#dc-peca-em-processo .dc-view{position:relative;aspect-ratio:16/10}
-#dc-peca-em-processo .dc-view canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-#dc-peca-em-processo figcaption{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:0 13px;border-top:1px solid #414b4e;font:12px/1.2 ui-monospace,monospace;color:#bfe0ec}
-#dc-peca-em-processo .dc-stage{min-width:20ch;white-space:nowrap}
-#dc-peca-em-processo .dc-steps{display:flex;gap:3px;min-width:0}
-#dc-peca-em-processo .dc-seg{flex:var(--w) 1 0;min-width:0;min-height:44px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center}
-#dc-peca-em-processo .dc-seg span{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:#3d484b;overflow:hidden}
-#dc-peca-em-processo .dc-seg span::after{content:"";position:absolute;inset:0;background:#8fd3ea;transform:scaleX(var(--p,0));transform-origin:left}
-#dc-peca-em-processo .dc-seg:hover span{background:#55666a}
-#dc-peca-em-processo .dc-toggle{border:0;background:transparent;color:#e6edee;font:inherit;padding:10px 2px;min-height:44px;cursor:pointer}
-#dc-peca-em-processo button:focus-visible{outline:2px solid #8fd3ea;outline-offset:2px}
-#dc-peca-em-processo.dc-no-gl figure{display:none}
-#dc-peca-em-processo.dc-no-gl .dc-demo{grid-template-columns:1fr}
+.dc-tec__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4.2vw, 60px);
+}
+.dc-tec__intro {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--color-dark-text);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
 
-@container(max-width:550px){#dc-peca-em-processo .dc-demo{grid-template-columns:1fr;gap:16px}#dc-peca-em-processo .dc-copy{gap:14px}#dc-peca-em-processo .dc-stage{min-width:0}}
-@media (prefers-reduced-motion:reduce){#dc-peca-em-processo [data-dc-step]{transition:none}}
+/* ---------- Palco: animação + etapas ---------- */
+.dc-tec__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(12px, 1.6vw, 20px);
+  padding: clamp(8px, 1vw, 12px);
+  border: 1px solid var(--color-dark-line);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, .03);
+  box-shadow: var(--glass-highlight-dark), 0 48px 96px -48px rgba(0, 0, 0, .7);
+}
+.dc-tec__figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: calc(var(--radius-xl) - 10px);
+  background: radial-gradient(ellipse at 50% 42%, #24344e 0%, #131d2c 72%);
+}
+.dc-view { position: relative; aspect-ratio: 16 / 10; }
+/* No computador, o quadro ocupa toda a altura ao lado das etapas (sem faixa vazia embaixo) */
+@media (min-width: 1041px) {
+  .dc-view { flex: 1 1 auto; aspect-ratio: auto; min-height: 380px; }
+}
+.dc-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
-/* Seção: fundo sólido (sem a foto/verde do tema) e demonstração maior */
-#tecnologias{background:#232729}
-#tecnologias .wrap{width:min(1320px,95%)}
-#tecnologias #dc-peca-em-processo .dc-demo{padding:clamp(26px,4.5cqw,56px);gap:clamp(24px,3.5cqw,48px)}
-#tecnologias #dc-peca-em-processo h2{font-size:clamp(28px,4.1cqw,44px)}
-#tecnologias #dc-peca-em-processo h3{font-size:clamp(18px,2.6cqw,24px)}
-#tecnologias #dc-peca-em-processo p{font-size:15px}
+.dc-tec__hud {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 10px 0 18px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  color: rgba(255, 255, 255, .84);
+  font: var(--fw-medium) var(--fs-caption)/1.2 var(--font-mono);
+  letter-spacing: .04em;
+}
+.dc-tec__live {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .35);
+  transition: background-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.is-playing .dc-tec__live { background: var(--dc-blue-300); box-shadow: 0 0 0 4px rgba(136, 185, 255, .16); }
+.dc-stage { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.dc-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: var(--fw-medium) var(--fs-caption)/1 var(--font-sans);
+  letter-spacing: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+@media (hover: hover) { .dc-toggle:hover { border-color: rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .12); } }
+.dc-toggle:active { transform: translateY(1px); }
+.dc-toggle:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 2px; }
+.dc-toggle__icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dc-toggle__icon--play { fill: currentColor; stroke-width: 1.4; }
+.dc-toggle[data-state="playing"] .dc-toggle__icon--play,
+.dc-toggle[data-state="paused"] .dc-toggle__icon--pause { display: none; }
+
+/* ---------- Etapas da jornada ---------- */
+.dc-tec__steps {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 4px;
+  list-style: none;
+}
+.dc-tec__steps li { min-width: 0; }
+.dc-tec__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 16px 18px 16px 26px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+.dc-tec__step:disabled { cursor: default; }
+@media (hover: hover) { .dc-tec__step:not(:disabled):hover { background: rgba(255, 255, 255, .04); } }
+.dc-tec__step[aria-current="step"] { border-color: rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .06); }
+.dc-tec__step:focus-visible { outline: 2px solid var(--dc-blue-300); outline-offset: 2px; }
+.dc-tec__bar {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 12px;
+  width: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .12);
+}
+.dc-tec__bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--dc-blue-300);
+  transform: scaleY(var(--p, 0));
+  transform-origin: 50% 0;
+}
+.dc-tec__num {
+  grid-column: 1;
+  grid-row: 1;
+  color: rgba(255, 255, 255, .5);
+  font: var(--fw-medium) var(--fs-caption)/1.6 var(--font-mono);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.dc-tec__step[aria-current="step"] .dc-tec__num { color: var(--dc-blue-300); }
+.dc-tec__stitle {
+  grid-column: 2;
+  grid-row: 1;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  letter-spacing: var(--ls-tight);
+}
+.dc-tec__equip {
+  grid-column: 2;
+  color: var(--dc-blue-300);
+  font: var(--fw-medium) var(--fs-caption)/1.45 var(--font-mono);
+  letter-spacing: .02em;
+}
+.dc-tec__model { white-space: nowrap; }
+.dc-tec__model::before { content: "· "; }
+@media (max-width: 480px) { /* no celular, o modelo vai para a linha de baixo, sem o ponto solto */
+  .dc-tec__model { display: block; }
+  .dc-tec__model::before { content: none; }
+}
+.dc-tec__stext {
+  grid-column: 2;
+  color: rgba(255, 255, 255, .7);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
+
+/* ---------- Softwares ---------- */
+.dc-tec__software {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: clamp(28px, 3.2vw, 44px);
+  padding-top: clamp(20px, 2.4vw, 28px);
+  border-top: 1px solid var(--color-dark-line);
+}
+.dc-tec__swlabel {
+  margin: 0;
+  color: rgba(255, 255, 255, .66);
+  font: var(--fw-medium) var(--fs-label)/1.4 var(--font-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.dc-tec__software ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dc-tec__software li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .04);
+  color: #fff;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+/* ---------- Sem JavaScript ou sem WebGL: só as etapas, como lista ---------- */
+html:not(.js) .dc-tec__figure,
+.dc-no-gl .dc-tec__figure { display: none; }
+html:not(.js) .dc-tec__stage,
+.dc-tec__stage.dc-no-gl { grid-template-columns: minmax(0, 1fr); }
+html:not(.js) .dc-tec__steps,
+.dc-no-gl .dc-tec__steps { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+html:not(.js) .dc-tec__bar,
+.dc-no-gl .dc-tec__bar { display: none; }
+
+/* ---------- Tablet e celular ---------- */
+@media (max-width: 1040px) {
+  .dc-tec__head,
+  .dc-tec__stage { grid-template-columns: minmax(0, 1fr); }
+  .dc-tec__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+}
+@media (max-width: 640px) {
+  .dc-tec__steps { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .dc-tec__step { padding: 14px 14px 14px 24px; }
+  .dc-tec__hud { min-height: 52px; padding-top: 6px; padding-bottom: 6px; padding-left: 14px; }
+  .dc-stage { white-space: normal; line-height: 1.35; }
+  .dc-tec__software { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-tec__step,
+  .dc-tec__num,
+  .dc-tec__live,
+  .dc-toggle { transition: none; }
+}
+/* Alto contraste do Windows: destaca a etapa atual */
+@media (forced-colors: active) {
+  .dc-tec__step[aria-current="step"] { border: 2px solid Highlight; }
+}

@@ -4,8 +4,9 @@ const root=document.getElementById('dc-peca-em-processo');
 const view=root.querySelector('.dc-view');
 const glc=root.querySelector('.dc-gl'), ovc=root.querySelector('.dc-overlay'), octx=ovc.getContext('2d');
 const stage=root.querySelector('.dc-stage'), toggle=root.querySelector('.dc-toggle');
-const stepsBox=root.querySelector('.dc-steps'), copy=root.querySelector('.dc-copy');
-const copySteps=[...root.querySelectorAll('[data-dc-step]')];
+const toggleLabel=toggle.querySelector('.dc-toggle__label')||toggle;
+// Etapas da jornada ao lado da animação (Fase 4 do redesign)
+const stepBtns=[...root.querySelectorAll('.dc-tec__step')];
 
 // Câmera ortográfica: largura visível em mm, deslocamento vertical e elevação
 const VIEW_W=300, SY0=6, ELEV=40*Math.PI/180, SE=Math.sin(ELEV), CE=Math.cos(ELEV);
@@ -20,7 +21,9 @@ const PHASES=[
   {label:'Protótipo',            start:14.6,end:17.8, show:15.6},
 ];
 const LOOP=17.8, T_SCAN=[1.6,4.6], T_CAD=[6.6,7.8], T_PRINT=[9.6,14.6], T_RETURN=[16.8,17.8];
-const COPY_STEP=t=>t>=1.6&&t<9.6?'1':t>=9.6&&t<16.8?'2':null;
+// Jornada em 4 etapas: Peça física → Escaneamento 3D → Modelo digital → Protótipo.
+// Cada etapa agrupa fases da linha do tempo; "show" é o quadro exibido com a animação pausada.
+const JOURNEY=[{from:0,to:0,show:0},{from:1,to:2,show:2},{from:3,to:3,show:3},{from:4,to:5,show:5}];
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -131,7 +134,7 @@ void main(){
   vec3 ro=vec3(toO*roW.xy,roW.z), rd=vec3(toO*rdW.xy,rdW.z);
   float px=1.0/uK;
   vec3 L=normalize(vec3(-0.45,-0.6,0.72));
-  vec3 cyan=vec3(0.56,0.86,0.95);
+  vec3 cyan=vec3(0.53,0.73,1.0);
 
   // Mesa: sombra de contato e grade discreta (mais visível durante a impressão)
   vec4 acc=vec4(0.0);
@@ -239,14 +242,19 @@ function init(){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(prog,'aPos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
   for(const n of ['uRes','uK','uSy0','uSE','uCE','uRot','uSweep','uBeam','uCad','uBuild','uPrint','uRet','uSolid','uComp'])U[n]=gl.getUniformLocation(prog,n);
-  ready=true;resize();return true;
+  ready=true;resize();
+  stepBtns.forEach(b=>{b.disabled=false});
+  return true;
 }
 
 function resize(){
+  // O quadro pode ter qualquer proporção (no computador ele acompanha a altura das etapas).
+  // A peça fica centralizada e cabe sempre: a escala segue a largura, limitada pela altura (ref. 16:10).
   const w=view.clientWidth;if(!w)return;
+  const h=view.clientHeight||Math.round(w*0.625);
   let dpr=Math.min(window.devicePixelRatio||1,2);
-  if(w*w*0.625*dpr*dpr>1.8e6)dpr=Math.sqrt(1.8e6/(w*w*0.625));
-  W=Math.round(w*dpr);H=Math.round(W*0.625);k=W/VIEW_W;
+  if(w*h*dpr*dpr>1.8e6)dpr=Math.sqrt(1.8e6/(w*h));
+  W=Math.round(w*dpr);H=Math.round(h*dpr);k=Math.min(W/VIEW_W,H/(VIEW_W*0.625));
   for(const c of [glc,ovc]){c.width=W;c.height=H}
   if(ready)gl.viewport(0,0,W,H);
 }
@@ -288,42 +296,34 @@ function drawNozzle(p){
   const [px,py]=project(x,y,bz), u=k*1.35;
   octx.save();octx.globalAlpha=p.nozzle;
   const g=octx.createRadialGradient(px,py,0,px,py,8*u);
-  g.addColorStop(0,'rgba(255,175,95,.8)');g.addColorStop(1,'rgba(255,140,60,0)');
+  g.addColorStop(0,'rgba(136,185,255,.8)');g.addColorStop(1,'rgba(23,107,224,0)');
   octx.fillStyle=g;octx.beginPath();octx.arc(px,py,8*u,0,7);octx.fill();
   // Bico
-  octx.fillStyle='#c39a5c';
+  octx.fillStyle='#5797f9';
   octx.beginPath();octx.moveTo(px-0.7*u,py-0.4*u);octx.lineTo(px+0.7*u,py-0.4*u);octx.lineTo(px+2.6*u,py-5*u);octx.lineTo(px-2.6*u,py-5*u);octx.closePath();octx.fill();
   // Bloco aquecedor e dissipador
-  octx.fillStyle='#3a4447';octx.strokeStyle='#7d98a0';octx.lineWidth=Math.max(1,0.35*u);
+  octx.fillStyle='#34425b';octx.strokeStyle='#8793aa';octx.lineWidth=Math.max(1,0.35*u);
   octx.beginPath();octx.rect(px-8*u,py-12*u,16*u,7*u);octx.fill();octx.stroke();
   octx.beginPath();octx.rect(px-5.5*u,py-24*u,11*u,12*u);octx.fill();octx.stroke();
-  octx.strokeStyle='rgba(125,152,160,.55)';
+  octx.strokeStyle='rgba(135,147,170,0.55)';
   for(let i=1;i<5;i++){const yy=py-24*u+i*2.4*u;octx.beginPath();octx.moveTo(px-5.5*u,yy);octx.lineTo(px+5.5*u,yy);octx.stroke()}
   octx.restore();
 }
 
-// Barra de etapas
-const segs=PHASES.map((ph,i)=>{
-  const b=document.createElement('button');
-  b.type='button';b.className='dc-seg';b.style.setProperty('--w',ph.end-ph.start);
-  b.setAttribute('aria-label','Ir para: '+ph.label);b.innerHTML='<span></span>';
-  b.addEventListener('click',()=>jump(i));stepsBox.appendChild(b);return b;
-});
-const segP=segs.map(()=>-1);
+// Etapas: a barra de cada uma enche durante as suas fases; clicar leva a animação até ela
+stepBtns.forEach((b,j)=>b.addEventListener('click',()=>jumpStep(j)));
+const stepP=stepBtns.map(()=>-1);
 
 function updateUI(t){
-  let label='Da peça ao protótipo', active=-1;
-  if(!composite){active=PHASES.findIndex(ph=>t>=ph.start&&t<ph.end);label=PHASES[active<0?0:active].label}
+  let label='Da peça ao protótipo';
+  if(!composite){const i=PHASES.findIndex(ph=>t>=ph.start&&t<ph.end);label=PHASES[i<0?0:i].label}
   if(stage.textContent!==label)stage.textContent=label;
-  segs.forEach((b,i)=>{
-    const ph=PHASES[i];
-    const v=composite?0:t>=ph.end?1:t<ph.start?0:(t-ph.start)/(ph.end-ph.start);
-    if(Math.abs(v-segP[i])>0.004){b.firstChild.style.setProperty('--p',v.toFixed(3));segP[i]=v}
-    if(i===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  stepBtns.forEach((b,j)=>{
+    const s=PHASES[JOURNEY[j].from].start, e=PHASES[JOURNEY[j].to].end;
+    const v=composite?0:t>=e?1:t<s?0:(t-s)/(e-s);
+    if(Math.abs(v-stepP[j])>0.004){b.style.setProperty('--p',v.toFixed(3));stepP[j]=v}
+    if(!composite&&t>=s&&t<e)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
-  const step=composite?null:COPY_STEP(t);
-  copy.classList.toggle('dc-focus',!!step);
-  copySteps.forEach(el=>el.classList.toggle('dc-active',el.dataset.dcStep===step));
 }
 
 function render(){
@@ -346,11 +346,13 @@ function tick(now){
 }
 function sync(){
   cancelAnimationFrame(raf);prev=null;
-  toggle.textContent=playing?'Pausar':'Reproduzir';
+  toggleLabel.textContent=playing?'Pausar':'Reproduzir';
+  toggle.dataset.state=playing?'playing':'paused';
   toggle.setAttribute('aria-label',playing?'Pausar demonstração':'Reproduzir demonstração');
+  root.classList.toggle('is-playing',playing&&!composite);
   if(playing&&inView&&!document.hidden)raf=requestAnimationFrame(tick);else render();
 }
-function jump(i){composite=false;clock=playing?PHASES[i].start:PHASES[i].show;sync()}
+function jumpStep(j){const J=JOURNEY[j];composite=false;clock=playing?PHASES[J.from].start:PHASES[J.show].show;sync()}
 
 toggle.addEventListener('click',()=>{
   userSet=true;
